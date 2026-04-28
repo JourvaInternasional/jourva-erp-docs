@@ -14,17 +14,17 @@ Dokumen ini mendeskripsikan desain teknis untuk Phase 2 pengembangan platform To
 
 ### Scope Modul
 
-| Prioritas | Modul | Deskripsi |
-|-----------|-------|-----------|
-| 🔴 1-3 | Modul 1: Tech Debt Calculation | Materiality pricing, negotiation FullPaymentDueDays, TravelerType |
-| 🔴 1-3 | Modul 2: Payment Gateway Test | End-to-end DOKU production test |
-| 🔴 1-3 | Modul 3: Invoice & PDF | QuestPDF engine, penomoran baru, PPN, email delivery |
-| 🟡 4-7 | Modul 4: Amadeus Integration | Flight search & booking via GDS API |
-| 🟡 4-7 | Modul 5: Passport OCR | Upload & MRZ parsing otomatis |
-| 🟡 4-7 | Modul 6: Funder Flow | Role funder, funding config, bagi hasil |
-| 🟡 4-7 | Modul 7: Finance & Accounting | COA, GL, AR, AP (accrual basis IFRS) |
-| 🟢 8-9 | Modul 8: B2B Marketplace | Rating/review, dispute resolution, analytics |
-| 🟢 8-9 | Modul 9: Reporting & Analytics | Laporan keuangan & operasional |
+| Prioritas | Modul                          | Deskripsi                                                         |
+| --------- | ------------------------------ | ----------------------------------------------------------------- |
+| 🔴 1-3    | Modul 1: Tech Debt Calculation | Materiality pricing, negotiation FullPaymentDueDays, TravelerType |
+| 🔴 1-3    | Modul 2: Payment Gateway Test  | End-to-end DOKU production test                                   |
+| 🔴 1-3    | Modul 3: Invoice & PDF         | QuestPDF engine, penomoran baru, PPN, email delivery              |
+| 🟡 4-7    | Modul 4: Amadeus Integration   | Flight search & booking via GDS API                               |
+| 🟡 4-7    | Modul 5: Passport OCR          | Upload & MRZ parsing otomatis                                     |
+| 🟡 4-7    | Modul 6: Funder Flow           | Role funder, funding config, bagi hasil                           |
+| 🟡 4-7    | Modul 7: Finance & Accounting  | COA, GL, AR, AP (accrual basis IFRS)                              |
+| 🟢 8-9    | Modul 8: B2B Marketplace       | Rating/review, dispute resolution, analytics                      |
+| 🟢 8-9    | Modul 9: Reporting & Analytics | Laporan keuangan & operasional                                    |
 
 ---
 
@@ -103,7 +103,7 @@ sequenceDiagram
     EVT->>GL: Handle Event
     GL->>DB: Create Journal Entry (DR: AR, CR: Revenue)
     GL->>DB: Create AR Record
-    
+
     UI->>API: Record Payment
     API->>CMD: RecordPaymentCommand
     CMD->>DB: Create BookingPayment
@@ -128,6 +128,44 @@ stateDiagram-v2
     BagiHasilReleased --> [*]
 ```
 
+### Funder Flow — API Endpoint Mapping (Frontend ↔ Backend)
+
+Tabel berikut memetakan setiap method di `funder-api.service.ts` (frontend) ke endpoint backend yang harus diimplementasikan. Status menunjukkan apakah backend sudah mengimplementasikan endpoint tersebut.
+
+| Frontend Method                 | HTTP | Backend Endpoint                        | Status     | Catatan                                                                                                                    |
+| ------------------------------- | ---- | --------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `register(request)`             | POST | `/api/funder/register`                  | ✅ Real    | `RegisterFunderCommand` via MediatR                                                                                        |
+| `getFundingList(packageType?)`  | GET  | `/api/funder/funding-list?packageType=` | ✅ Real    | `GetFundingListQuery` — tapi response belum include extended fields                                                        |
+| `getJourneyDetail(journeyId)`   | GET  | `/api/funder/funding-list/{journeyId}`  | ⚠️ Partial | Endpoint ada tapi response BELUM include: highlights, itinerary, included_services, cost_breakdown, documents, agency_info |
+| `getDashboard()`                | GET  | `/api/funder/dashboard`                 | ✅ Real    | `GetFunderDashboardQuery` — sudah lengkap                                                                                  |
+| `getMyInvestments()`            | GET  | `/api/funder/my-investments`            | ⚠️ Partial | Saat ini return `dashboard.RecentInvestments` (max 10). Perlu query terpisah yang return SEMUA investasi                   |
+| `getInvestmentDetail(id)`       | GET  | `/api/funder/my-investments/{id}`       | ❌ Belum   | Endpoint BELUM ADA. Perlu return: portfolio monitoring, milestones, repayment schedule, waterfall, notifications           |
+| `createFundingTransaction(req)` | POST | `/api/funder/funding-transaction`       | ❌ Belum   | Endpoint BELUM ADA. Perlu terima: funding_config_id, amount, terms_accepted, risk_acknowledged                             |
+| `getProfile()`                  | GET  | `/api/funder/profile`                   | ✅ Real    | Inline di controller                                                                                                       |
+| `saveBankAccount(data)`         | PUT  | `/api/funder/bank-account`              | ✅ Real    | Inline di controller                                                                                                       |
+| `acceptTerms()`                 | POST | `/api/funder/accept-terms`              | ✅ Real    | Inline di controller                                                                                                       |
+
+### Frontend Mock Data → Backend Response Contract
+
+Berikut adalah mapping antara interface TypeScript di frontend dan DTO C# di backend yang harus match:
+
+| Frontend Interface (TS)                | Backend DTO (C#)            | File Frontend                                            | File Backend                         |
+| -------------------------------------- | --------------------------- | -------------------------------------------------------- | ------------------------------------ |
+| `FundingListItem`                      | `FundingListItemDto`        | `funder.model.ts`                                        | `GetFundingListQuery.cs`             |
+| `FundingJourneyDetail`                 | `FundingJourneyDetailDto`   | `funder.model.ts`                                        | `FunderController.cs` — PERLU EXTEND |
+| `FunderDashboard`                      | `FunderDashboardDto`        | `funder.model.ts`                                        | `GetFunderDashboardQuery.cs`         |
+| `MyInvestment`                         | `MyInvestmentDto`           | `funder.model.ts`                                        | `GetFunderDashboardQuery.cs`         |
+| `ItineraryDay`                         | `ItineraryDayDto`           | `funder.model.ts`                                        | BARU — di `FunderController.cs`      |
+| `IncludedService`                      | `IncludedServiceDto`        | `funder.model.ts`                                        | BARU — di `FunderController.cs`      |
+| `CostBreakdownItem`                    | `CostBreakdownItemDto`      | `funder.model.ts`                                        | BARU — di `FunderController.cs`      |
+| `JourneyDocument`                      | `JourneyDocumentDto`        | `funder.model.ts`                                        | BARU — di `FunderController.cs`      |
+| `AgencyInfo`                           | `AgencyInfoDto`             | `funder.model.ts`                                        | BARU — di `FunderController.cs`      |
+| `InvestmentDetail` (inline mock)       | `InvestmentDetailDto`       | `investment-detail.component.ts` — PERLU PINDAH ke model | BARU — `GetInvestmentDetailQuery.cs` |
+| `Milestone` (inline mock)              | `MilestoneDto`              | PERLU BUAT di `funder.model.ts`                          | BARU                                 |
+| `RepaymentScheduleItem` (inline mock)  | `RepaymentScheduleItemDto`  | PERLU BUAT di `funder.model.ts`                          | BARU                                 |
+| `Waterfall` (inline mock)              | `WaterfallDto`              | PERLU BUAT di `funder.model.ts`                          | BARU                                 |
+| `InvestmentNotification` (inline mock) | `InvestmentNotificationDto` | PERLU BUAT di `funder.model.ts`                          | BARU                                 |
+
 ---
 
 ## Components and Interfaces
@@ -142,8 +180,8 @@ Extends `PriceCalculationService` yang sudah ada untuk mendukung logika material
 public interface IMaterialityPriceCalculationService
 {
     Task<MaterialityPriceResult> CalculateWithMaterialityAsync(
-        Guid supplierServiceId, 
-        DateTime departureDate, 
+        Guid supplierServiceId,
+        DateTime departureDate,
         int actualPax);
 }
 
@@ -344,6 +382,172 @@ public interface IFundingService
 public interface IFunderSplitPaymentService
 {
     Task<List<FunderPayment>> SplitPaymentToSuppliersAsync(Guid fundingTransactionId);
+}
+```
+
+#### 6.3 Extended Journey Detail DTOs (untuk Funder)
+
+Backend harus mengembalikan data extended yang sesuai dengan frontend contract. DTO berikut meng-extend `FundingJourneyDetailDto` yang sudah ada:
+
+```csharp
+// Extend FundingJourneyDetailDto yang sudah ada di FunderController.cs
+public class FundingJourneyDetailDto
+{
+    // --- Field existing ---
+    public Guid JourneyId { get; set; }
+    public Guid FundingConfigId { get; set; }
+    public string JourneyName { get; set; } = string.Empty;
+    public string PackageType { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public DateTime DepartureDate { get; set; }
+    public DateTime ReturnDate { get; set; }
+    public int DurationDays { get; set; }
+    public int TotalQuota { get; set; }
+    public string AgencyName { get; set; } = string.Empty;
+    public decimal TotalFundingNeeded { get; set; }
+    public decimal ReturnPercentage { get; set; }
+    public decimal EstimatedBagiHasil { get; set; }
+    public string FundingStatus { get; set; } = string.Empty;
+    public int ServiceCount { get; set; }
+    public string? CoverImageUrl { get; set; }
+
+    // --- Field BARU untuk extended detail ---
+    public List<string> Highlights { get; set; } = new();
+    public List<ItineraryDayDto> Itinerary { get; set; } = new();
+    public List<IncludedServiceDto> IncludedServices { get; set; } = new();
+    public List<CostBreakdownItemDto> CostBreakdown { get; set; } = new();
+    public List<JourneyDocumentDto> Documents { get; set; } = new();
+    public AgencyInfoDto? AgencyInfo { get; set; }
+}
+
+public class ItineraryDayDto
+{
+    public int Day { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public List<string> Activities { get; set; } = new();
+    public string City { get; set; } = string.Empty;
+}
+
+public class IncludedServiceDto
+{
+    public string Icon { get; set; } = string.Empty;   // PrimeNG icon class, e.g. "pi pi-home"
+    public string Label { get; set; } = string.Empty;
+    public string Detail { get; set; } = string.Empty;
+}
+
+public class CostBreakdownItemDto
+{
+    public string Category { get; set; } = string.Empty; // hotel, flight, visa, transport, handling, insurance, operational
+    public string Label { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public decimal Percentage { get; set; }
+    public string Icon { get; set; } = string.Empty;
+    public string Color { get; set; } = string.Empty;    // tailwind bg class, e.g. "bg-blue-500"
+}
+
+public class JourneyDocumentDto
+{
+    public string Name { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;     // invoice, manifest, itinerary, booking, payment
+    public string Status { get; set; } = string.Empty;   // available, pending, not_available
+    public string Icon { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+}
+
+public class AgencyInfoDto
+{
+    public string Name { get; set; } = string.Empty;
+    public int TotalJourneys { get; set; }
+    public int YearsOperating { get; set; }
+    public decimal Rating { get; set; }
+    public bool Verified { get; set; }
+}
+```
+
+#### 6.4 Investment Detail DTOs (Portfolio Monitoring & Repayment)
+
+```csharp
+public class InvestmentDetailDto
+{
+    // Basic info
+    public Guid Id { get; set; }
+    public string JourneyName { get; set; } = string.Empty;
+    public string AgencyName { get; set; } = string.Empty;
+    public string PackageType { get; set; } = string.Empty;
+    public DateTime DepartureDate { get; set; }
+    public DateTime ReturnDate { get; set; }
+
+    // Portfolio Monitoring
+    public decimal TotalExposure { get; set; }
+    public decimal OutstandingPrincipal { get; set; }
+    public decimal AccruedYield { get; set; }
+    public decimal ExpectedRepayment { get; set; }
+    public int OverdueDays { get; set; }
+    public string HealthStatus { get; set; } = string.Empty; // healthy, at_risk, overdue, settled
+
+    // Timeline
+    public List<MilestoneDto> Milestones { get; set; } = new();
+
+    // Repayment
+    public List<RepaymentScheduleItemDto> RepaymentSchedule { get; set; } = new();
+
+    // Waterfall
+    public WaterfallDto Waterfall { get; set; } = new();
+
+    // Notifications
+    public List<InvestmentNotificationDto> Notifications { get; set; } = new();
+}
+
+public class MilestoneDto
+{
+    public DateTime Date { get; set; }
+    public string Label { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty; // done, upcoming
+}
+
+public class RepaymentScheduleItemDto
+{
+    public DateTime DueDate { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Status { get; set; } = string.Empty; // pending, paid, overdue
+    public string? Proof { get; set; }
+}
+
+public class WaterfallDto
+{
+    public decimal Principal { get; set; }
+    public decimal Yield { get; set; }
+    public decimal PlatformFee { get; set; }
+    public decimal PartnerFee { get; set; }
+    public decimal ResidualToAgency { get; set; }
+    public decimal TotalToFunder { get; set; }
+}
+
+public class InvestmentNotificationDto
+{
+    public DateTime Date { get; set; }
+    public string Type { get; set; } = string.Empty; // info, success, warning, error
+    public string Message { get; set; } = string.Empty;
+}
+```
+
+#### 6.5 Funding Decision DTOs
+
+```csharp
+public class CreateFundingTransactionRequest
+{
+    public Guid FundingConfigId { get; set; }
+    public decimal Amount { get; set; }
+    public bool TermsAccepted { get; set; }
+    public bool RiskAcknowledged { get; set; }
+}
+
+public class CreateFundingTransactionResponse
+{
+    public Guid TransactionId { get; set; }
+    public string PaymentUrl { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
 }
 ```
 
@@ -610,6 +814,8 @@ erDiagram
         decimal Amount
         string Status "pending_payment, funded, failed"
         string PaymentReference
+        bool TermsAccepted
+        bool RiskAcknowledged
         DateTime FundedAt
     }
 
@@ -625,10 +831,96 @@ erDiagram
         DateTime CompletedAt
     }
 
+    JourneyItinerary {
+        Guid Id PK
+        Guid JourneyId FK
+        int Day
+        string Title
+        string City
+        string Activities "JSON array of strings"
+        int SortOrder
+    }
+
+    JourneyHighlight {
+        Guid Id PK
+        Guid JourneyId FK
+        string Text
+        int SortOrder
+    }
+
+    JourneyCostBreakdown {
+        Guid Id PK
+        Guid JourneyId FK
+        string Category "hotel, flight, visa, transport, handling, insurance, operational"
+        string Label
+        decimal Amount
+        decimal Percentage
+        string Icon "PrimeNG icon class"
+        string Color "tailwind bg class"
+        int SortOrder
+    }
+
+    JourneyDocument {
+        Guid Id PK
+        Guid JourneyId FK
+        string Name
+        string Type "invoice, manifest, itinerary, booking, payment"
+        string Status "available, pending, not_available"
+        string Icon
+        string Description
+        string FileUrl "nullable, link ke MinIO"
+    }
+
+    InvestmentMilestone {
+        Guid Id PK
+        Guid FundingTransactionId FK
+        DateTime Date
+        string Label
+        string Status "done, upcoming"
+        int SortOrder
+    }
+
+    RepaymentSchedule {
+        Guid Id PK
+        Guid FundingTransactionId FK
+        DateTime DueDate
+        string Description
+        decimal Amount
+        string Status "pending, paid, overdue"
+        string Proof "nullable, payment reference"
+    }
+
+    InvestmentNotification {
+        Guid Id PK
+        Guid FundingTransactionId FK
+        DateTime Date
+        string Type "info, success, warning, error"
+        string Message
+    }
+
     FundingConfig ||--o{ FundingTransaction : has
     FundingTransaction ||--o{ FunderPayment : generates
+    FundingTransaction ||--o{ InvestmentMilestone : tracks
+    FundingTransaction ||--o{ RepaymentSchedule : has
+    FundingTransaction ||--o{ InvestmentNotification : has
     Funder ||--o{ FundingTransaction : invests
+    Journey ||--o{ JourneyItinerary : has
+    Journey ||--o{ JourneyHighlight : has
+    Journey ||--o{ JourneyCostBreakdown : has
+    Journey ||--o{ JourneyDocument : has
 ```
+
+### Tabel Entity Baru — Modul 6 Extended (Tambahan)
+
+| Entity                   | Deskripsi                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| `JourneyItinerary`       | Jadwal perjalanan per hari (day, title, city, activities)                          |
+| `JourneyHighlight`       | Keunggulan utama journey (text)                                                    |
+| `JourneyCostBreakdown`   | Breakdown komponen biaya journey untuk funder due diligence                        |
+| `JourneyDocument`        | Dokumen pendukung journey (invoice supplier, manifest, booking confirmation, dll.) |
+| `InvestmentMilestone`    | Timeline milestone per investasi (pendanaan → keberangkatan → bagi hasil)          |
+| `RepaymentSchedule`      | Jadwal repayment per investasi                                                     |
+| `InvestmentNotification` | Notifikasi terkait investasi funder                                                |
 
 ### Entity Relationship Diagram — Modul 7: Finance & Accounting
 
@@ -799,158 +1091,165 @@ erDiagram
 
 ### Tabel Entity Baru Phase 2 (Ringkasan)
 
-| Entity | Modul | Deskripsi |
-|--------|-------|-----------|
-| `NegotiationRequest` | 1 | Riwayat negosiasi FullPaymentDueDays |
-| `TravelerTypePricingRule` | 1 | Aturan harga per TravelerType per ServiceType |
-| `InvoiceSequence` | 3 | Counter atomic nomor invoice per agency/bulan |
-| `Invoice` | 3 | Invoice baru dengan format INV-YYYYMM-NNNN |
-| `InvoiceLineItem` | 3 | Detail item invoice |
-| `Funder` | 6 | Profil investor/funder |
-| `FundingConfig` | 6 | Konfigurasi pendanaan per journey |
-| `FundingTransaction` | 6 | Transaksi pendanaan funder |
-| `FunderPayment` | 6 | Pembayaran dari/ke funder |
-| `COA` | 7 | Chart of Accounts hierarki 5 level |
-| `JournalEntry` | 7 | Header journal entry |
-| `JournalEntryLine` | 7 | Line items debit/kredit |
-| `AccountBalance` | 7 | Saldo akun per bulan |
-| `ARRecord` | 7 | Piutang customer |
-| `APRecord` | 7 | Hutang supplier |
-| `AccountMappingConfig` | 7 | Mapping akun per tipe transaksi |
-| `Review` | 8 | Rating & review supplier service |
-| `ReviewReply` | 8 | Balasan supplier terhadap review |
-| `Dispute` | 8 | Dispute ticket |
-| `DisputeMessage` | 8 | Pesan dalam dispute thread |
-| `DisputeAttachment` | 8 | Lampiran bukti dispute |
-| `AuditLog` | Cross | Audit trail entity keuangan |
+| Entity                    | Modul | Deskripsi                                     |
+| ------------------------- | ----- | --------------------------------------------- |
+| `NegotiationRequest`      | 1     | Riwayat negosiasi FullPaymentDueDays          |
+| `TravelerTypePricingRule` | 1     | Aturan harga per TravelerType per ServiceType |
+| `InvoiceSequence`         | 3     | Counter atomic nomor invoice per agency/bulan |
+| `Invoice`                 | 3     | Invoice baru dengan format INV-YYYYMM-NNNN    |
+| `InvoiceLineItem`         | 3     | Detail item invoice                           |
+| `Funder`                  | 6     | Profil investor/funder                        |
+| `FundingConfig`           | 6     | Konfigurasi pendanaan per journey             |
+| `FundingTransaction`      | 6     | Transaksi pendanaan funder                    |
+| `FunderPayment`           | 6     | Pembayaran dari/ke funder                     |
+| `JourneyItinerary`        | 6     | Jadwal perjalanan per hari untuk funder       |
+| `JourneyHighlight`        | 6     | Keunggulan utama journey                      |
+| `JourneyCostBreakdown`    | 6     | Breakdown komponen biaya journey              |
+| `JourneyDocument`         | 6     | Dokumen pendukung journey                     |
+| `InvestmentMilestone`     | 6     | Timeline milestone per investasi              |
+| `RepaymentSchedule`       | 6     | Jadwal repayment per investasi                |
+| `InvestmentNotification`  | 6     | Notifikasi terkait investasi funder           |
+| `COA`                     | 7     | Chart of Accounts hierarki 5 level            |
+| `JournalEntry`            | 7     | Header journal entry                          |
+| `JournalEntryLine`        | 7     | Line items debit/kredit                       |
+| `AccountBalance`          | 7     | Saldo akun per bulan                          |
+| `ARRecord`                | 7     | Piutang customer                              |
+| `APRecord`                | 7     | Hutang supplier                               |
+| `AccountMappingConfig`    | 7     | Mapping akun per tipe transaksi               |
+| `Review`                  | 8     | Rating & review supplier service              |
+| `ReviewReply`             | 8     | Balasan supplier terhadap review              |
+| `Dispute`                 | 8     | Dispute ticket                                |
+| `DisputeMessage`          | 8     | Pesan dalam dispute thread                    |
+| `DisputeAttachment`       | 8     | Lampiran bukti dispute                        |
+| `AuditLog`                | Cross | Audit trail entity keuangan                   |
 
 ### Modifikasi Entity Existing
 
-| Entity | Field Baru | Modul |
-|--------|-----------|-------|
-| `JourneyActivity` | `EffectivePaxCount`, `IsMaterialityApplied`, `NegotiationStatus`, `NegotiatedFullPaymentDueDays` | 1 |
-| `Traveler` | `TravelerType` (enum), `IsManualOverride` (bool) | 1 |
-| `SupplierService` | — (field `Materiality` dan `FullPaymentDueDays` sudah ada) | 1 |
-| `Journey` | — (relasi ke `FundingConfig` ditambahkan) | 6 |
-
+| Entity               | Field Baru                                                                                                   | Modul |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ | ----- |
+| `JourneyActivity`    | `EffectivePaxCount`, `IsMaterialityApplied`, `NegotiationStatus`, `NegotiatedFullPaymentDueDays`             | 1     |
+| `Traveler`           | `TravelerType` (enum), `IsManualOverride` (bool)                                                             | 1     |
+| `SupplierService`    | — (field `Materiality` dan `FullPaymentDueDays` sudah ada)                                                   | 1     |
+| `Journey`            | Relasi ke `FundingConfig`, `JourneyItinerary`, `JourneyHighlight`, `JourneyCostBreakdown`, `JourneyDocument` | 6     |
+| `FundingTransaction` | Tambah field `TermsAccepted` (bool), `RiskAcknowledged` (bool)                                               | 6     |
 
 ---
 
 ## Correctness Properties
 
-*A property is a characteristic or behavior that should hold true across all valid executions of a system — essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+_A property is a characteristic or behavior that should hold true across all valid executions of a system — essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees._
 
 ### Property 1: Materiality effective pax calculation
 
-*For any* `actualPax` (≥ 1) dan *for any* `materiality` (nullable int), `effectivePaxCount` yang dihitung oleh `MaterialityPriceCalculationService` SHALL sama dengan `max(actualPax, materiality ?? actualPax)`, dan `effectivePaxCount` SHALL selalu ≥ `actualPax`.
+_For any_ `actualPax` (≥ 1) dan _for any_ `materiality` (nullable int), `effectivePaxCount` yang dihitung oleh `MaterialityPriceCalculationService` SHALL sama dengan `max(actualPax, materiality ?? actualPax)`, dan `effectivePaxCount` SHALL selalu ≥ `actualPax`.
 
 **Validates: Requirements 1.1.1, 1.1.2, 1.1.3, 1.1.6**
 
 ### Property 2: TravelerType auto-detection deterministic dan sesuai age bracket
 
-*For any* `DateOfBirth` dan `DepartureDate` yang valid, `DetectTravelerType(dob, dep)` SHALL menghasilkan: Adult jika usia ≥ 12 tahun, Child jika usia 2–11 tahun, Infant jika usia < 2 tahun. Memanggil fungsi yang sama dua kali dengan input yang sama SHALL menghasilkan hasil yang identik (idempotence). Jika `DateOfBirth` null, hasil SHALL default ke Adult.
+_For any_ `DateOfBirth` dan `DepartureDate` yang valid, `DetectTravelerType(dob, dep)` SHALL menghasilkan: Adult jika usia ≥ 12 tahun, Child jika usia 2–11 tahun, Infant jika usia < 2 tahun. Memanggil fungsi yang sama dua kali dengan input yang sama SHALL menghasilkan hasil yang identik (idempotence). Jika `DateOfBirth` null, hasil SHALL default ke Adult.
 
 **Validates: Requirements 1.3.2, 1.3.7, 1.3.9**
 
 ### Property 3: TravelerType pricing — total harga journey = sum harga per-traveler
 
-*For any* list of travelers dengan TravelerType masing-masing dan *for any* pricing rules yang berlaku, total harga journey yang dihitung SHALL sama dengan penjumlahan harga individual setiap traveler berdasarkan TravelerType-nya.
+_For any_ list of travelers dengan TravelerType masing-masing dan _for any_ pricing rules yang berlaku, total harga journey yang dihitung SHALL sama dengan penjumlahan harga individual setiap traveler berdasarkan TravelerType-nya.
 
 **Validates: Requirements 1.3.5, 1.3.8**
 
 ### Property 4: Invoice numbering — sequential, gapless, unique, dan format valid
 
-*For any* N invoice yang di-generate dalam satu agency dan satu bulan, nomor invoice SHALL mengikuti format `INV-YYYYMM-NNNN`, sequence number SHALL berurutan dari 0001 sampai N tanpa gap, dan semua nomor invoice SHALL unik dalam satu agency.
+_For any_ N invoice yang di-generate dalam satu agency dan satu bulan, nomor invoice SHALL mengikuti format `INV-YYYYMM-NNNN`, sequence number SHALL berurutan dari 0001 sampai N tanpa gap, dan semua nomor invoice SHALL unik dalam satu agency.
 
 **Validates: Requirements 3.2.1, 3.2.2, 3.2.5, 3.2.6**
 
 ### Property 5: Tax calculation — DPP + PPN = Total (invariant)
 
-*For any* amount (> 0) dan *for any* mode (tax-inclusive atau tax-exclusive) dengan tax rate yang dikonfigurasi, hasil kalkulasi `TaxCalculationService` SHALL memenuhi invariant: `DPP + PPN == Total`. Untuk mode tax-inclusive: `DPP = Total / (1 + rate)`. Untuk mode tax-exclusive: `PPN = DPP × rate`.
+_For any_ amount (> 0) dan _for any_ mode (tax-inclusive atau tax-exclusive) dengan tax rate yang dikonfigurasi, hasil kalkulasi `TaxCalculationService` SHALL memenuhi invariant: `DPP + PPN == Total`. Untuk mode tax-inclusive: `DPP = Total / (1 + rate)`. Untuk mode tax-exclusive: `PPN = DPP × rate`.
 
 **Validates: Requirements 3.3.1, 3.3.4, 3.3.5, 3.3.6, 3.3.7**
 
 ### Property 6: MRZ round-trip — parse kemudian format menghasilkan data equivalent
 
-*For any* valid `MrzData`, `ParseMrz(FormatToMrz(data))` SHALL menghasilkan `MrzData` yang equivalent dengan input original.
+_For any_ valid `MrzData`, `ParseMrz(FormatToMrz(data))` SHALL menghasilkan `MrzData` yang equivalent dengan input original.
 
 **Validates: Requirements 5.1.9**
 
 ### Property 7: Funding list filtering — journey muncul iff IsFundingPhase = true
 
-*For any* journey dengan `FundingConfig`, journey SHALL muncul di Funding List jika dan hanya jika `IsFundingPhase == true` dan `FundingStatus == "open"`. Journey dengan `IsFundingPhase == false` SHALL tidak pernah muncul di Funding List.
+_For any_ journey dengan `FundingConfig`, journey SHALL muncul di Funding List jika dan hanya jika `IsFundingPhase == true` dan `FundingStatus == "open"`. Journey dengan `IsFundingPhase == false` SHALL tidak pernah muncul di Funding List.
 
 **Validates: Requirements 6.2.3, 6.2.5**
 
 ### Property 8: ReturnPercentage validation — range 0.1% sampai 50%
 
-*For any* nilai `ReturnPercentage`, validasi SHALL menerima nilai dalam range [0.1, 50.0] dan menolak nilai di luar range tersebut.
+_For any_ nilai `ReturnPercentage`, validasi SHALL menerima nilai dalam range [0.1, 50.0] dan menolak nilai di luar range tersebut.
 
 **Validates: Requirements 6.2.4**
 
 ### Property 9: Bagi hasil calculation — amount = profit × return percentage
 
-*For any* journey yang didanai dengan `SellingPrice`, `BaseCost`, dan `ReturnPercentage`, jumlah bagi hasil yang dihitung SHALL sama dengan `(SellingPrice - BaseCost) × ReturnPercentage / 100`.
+_For any_ journey yang didanai dengan `SellingPrice`, `BaseCost`, dan `ReturnPercentage`, jumlah bagi hasil yang dihitung SHALL sama dengan `(SellingPrice - BaseCost) × ReturnPercentage / 100`.
 
 **Validates: Requirements 6.5.1, 6.5.2, 6.5.6**
 
 ### Property 10: COA tree — traversal dari child ke root menghasilkan valid path
 
-*For any* akun dalam COA hierarchy, mengikuti parent links dari akun tersebut SHALL mencapai root (akun tanpa parent) tanpa cycle, dan kedalaman path SHALL ≤ 5 level.
+_For any_ akun dalam COA hierarchy, mengikuti parent links dari akun tersebut SHALL mencapai root (akun tanpa parent) tanpa cycle, dan kedalaman path SHALL ≤ 5 level.
 
 **Validates: Requirements 7.1.2, 7.1.7**
 
 ### Property 11: COA posting restriction — parent account tidak bisa di-posting
 
-*For any* akun yang memiliki child accounts, operasi posting journal entry ke akun tersebut SHALL ditolak. Hanya leaf accounts (tanpa children) yang boleh menerima posting.
+_For any_ akun yang memiliki child accounts, operasi posting journal entry ke akun tersebut SHALL ditolak. Hanya leaf accounts (tanpa children) yang boleh menerima posting.
 
 **Validates: Requirements 7.1.5**
 
 ### Property 12: Journal entry balance — total debit = total kredit
 
-*For any* journal entry (manual maupun auto-generated), jumlah total semua `DebitAmount` pada line items SHALL sama dengan jumlah total semua `CreditAmount`. Journal entry yang tidak balanced SHALL ditolak oleh validasi.
+_For any_ journal entry (manual maupun auto-generated), jumlah total semua `DebitAmount` pada line items SHALL sama dengan jumlah total semua `CreditAmount`. Journal entry yang tidak balanced SHALL ditolak oleh validasi.
 
 **Validates: Requirements 7.2.2, 7.2.8, 7.3.6**
 
 ### Property 13: Account balance confluence — urutan journal entries tidak mempengaruhi saldo akhir
 
-*For any* set of journal entries yang di-apply ke satu set akun, menerapkan journal entries dalam urutan permutasi apapun SHALL menghasilkan saldo akhir yang identik untuk setiap akun.
+_For any_ set of journal entries yang di-apply ke satu set akun, menerapkan journal entries dalam urutan permutasi apapun SHALL menghasilkan saldo akhir yang identik untuk setiap akun.
 
 **Validates: Requirements 7.2.9**
 
 ### Property 14: AR payment invariant — total pembayaran ≤ jumlah piutang
 
-*For any* `ARRecord`, setelah serangkaian operasi `ApplyPayment`, `PaidAmount` SHALL tidak pernah melebihi `OriginalAmount`.
+_For any_ `ARRecord`, setelah serangkaian operasi `ApplyPayment`, `PaidAmount` SHALL tidak pernah melebihi `OriginalAmount`.
 
 **Validates: Requirements 7.4.8**
 
 ### Property 15: AP payment invariant — total pembayaran ≤ jumlah bill
 
-*For any* `APRecord`, setelah serangkaian operasi `ApplyPayment`, `PaidAmount` SHALL tidak pernah melebihi `OriginalAmount`.
+_For any_ `APRecord`, setelah serangkaian operasi `ApplyPayment`, `PaidAmount` SHALL tidak pernah melebihi `OriginalAmount`.
 
 **Validates: Requirements 7.5.8**
 
 ### Property 16: Rating range invariant — nilai rating 1-5
 
-*For any* review yang dibuat, nilai `Rating` SHALL berada dalam range [1, 5]. Nilai di luar range tersebut SHALL ditolak oleh validasi.
+_For any_ review yang dibuat, nilai `Rating` SHALL berada dalam range [1, 5]. Nilai di luar range tersebut SHALL ditolak oleh validasi.
 
 **Validates: Requirements 8.1.6**
 
 ### Property 17: Balance Sheet accounting equation — Assets = Liabilities + Equity
 
-*For any* Balance Sheet yang di-generate pada tanggal apapun, total Assets SHALL sama dengan total Liabilities + total Equity.
+_For any_ Balance Sheet yang di-generate pada tanggal apapun, total Assets SHALL sama dengan total Liabilities + total Equity.
 
 **Validates: Requirements 9.1.6**
 
 ### Property 18: Trial Balance — total debit = total kredit
 
-*For any* Trial Balance yang di-generate untuk periode apapun, total kolom debit SHALL sama dengan total kolom kredit.
+_For any_ Trial Balance yang di-generate untuk periode apapun, total kolom debit SHALL sama dengan total kolom kredit.
 
 **Validates: Requirements 9.1.7**
 
 ### Property 19: Review average calculation
 
-*For any* set of ratings untuk satu supplier service, rata-rata yang ditampilkan SHALL sama dengan `sum(ratings) / count(ratings)` (dengan pembulatan yang konsisten).
+_For any_ set of ratings untuk satu supplier service, rata-rata yang ditampilkan SHALL sama dengan `sum(ratings) / count(ratings)` (dengan pembulatan yang konsisten).
 
 **Validates: Requirements 8.1.3**
 
@@ -960,48 +1259,60 @@ erDiagram
 
 ### Strategi Error Handling per Layer
 
-| Layer | Strategi | Contoh |
-|-------|----------|--------|
-| **Domain** | Throw `BusinessRuleException` / `BusinessRuleViolationException` | Journal entry tidak balanced, payment melebihi piutang |
-| **Application** | Throw `ValidationException` via FluentValidation, `NotFoundException`, `BadRequestException` | Invalid input, entity not found |
-| **Infrastructure** | Catch external API errors, wrap dalam custom exceptions | Amadeus API timeout, DOKU webhook signature invalid |
-| **API** | Global exception handler middleware, return standardized error response | HTTP 400/404/422/500 |
+| Layer              | Strategi                                                                                     | Contoh                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **Domain**         | Throw `BusinessRuleException` / `BusinessRuleViolationException`                             | Journal entry tidak balanced, payment melebihi piutang |
+| **Application**    | Throw `ValidationException` via FluentValidation, `NotFoundException`, `BadRequestException` | Invalid input, entity not found                        |
+| **Infrastructure** | Catch external API errors, wrap dalam custom exceptions                                      | Amadeus API timeout, DOKU webhook signature invalid    |
+| **API**            | Global exception handler middleware, return standardized error response                      | HTTP 400/404/422/500                                   |
 
 ### Error Handling per Modul
 
 #### Modul 1: Tech Debt
+
 - `Materiality` null → skip materiality logic, gunakan pax aktual (bukan error)
 - `DateOfBirth` null → default TravelerType ke Adult (bukan error)
 - Negotiation pada service tanpa `PaymentTermsEnabled` → throw `BusinessRuleException`
 
 #### Modul 2: Payment Gateway
+
 - DOKU API timeout → retry dengan exponential backoff (max 3 retries)
 - Webhook signature invalid → log warning, return HTTP 400, jangan update status
 - Webhook tidak diterima dalam 5 menit → manual reconciliation endpoint tersedia
 
 #### Modul 3: Invoice & PDF
+
 - Concurrent invoice generation → atomic sequence via database lock (`SELECT FOR UPDATE`)
 - PDF generation failure → return error, jangan kirim email
 - Email delivery failure → retry hingga 3 kali dengan exponential backoff, catat status "failed"
 - Tax calculation dengan amount ≤ 0 → throw `BadRequestException`
 
 #### Modul 4: Amadeus Integration
+
 - Amadeus API unavailable → return user-friendly error message, suggest retry
 - Flight booking failure → rollback local booking record, notify user
 - Cache miss setelah 15 menit → re-fetch dari Amadeus API
 
 #### Modul 5: Passport OCR
+
 - OCR gagal extract data → return partial result + error message, allow manual input
 - File format tidak didukung → throw `BadRequestException` dengan supported formats
 - File size terlalu besar → throw `BadRequestException` dengan max size info
 
 #### Modul 6: Funder Flow
+
 - `ReturnPercentage` di luar range [0.1, 50] → throw `ValidationException`
 - Split payment ke supplier gagal → retry + log untuk manual reconciliation
 - Journey belum fully funded → prevent split payment, return status info
 - Bagi hasil calculation pada journey tanpa profit → return 0, log warning
+- Investment detail not found → return HTTP 404 "Investasi tidak ditemukan"
+- Funding transaction amount > total_funding_needed → throw `ValidationException`
+- Funding transaction tanpa terms_accepted/risk_acknowledged → throw `ValidationException`
+- Journey tanpa itinerary/cost_breakdown data → return empty arrays (bukan error)
+- GetInvestmentDetail untuk transaction milik funder lain → return HTTP 403
 
 #### Modul 7: Finance & Accounting
+
 - Journal entry tidak balanced (debit ≠ kredit) → throw `BusinessRuleException`, jangan simpan
 - Posting ke parent account (non-leaf) → throw `BusinessRuleException`
 - Payment melebihi piutang/hutang → throw `BusinessRuleException`
@@ -1009,11 +1320,13 @@ erDiagram
 - Reversal pada entry yang sudah di-reverse → throw `BusinessRuleException`
 
 #### Modul 8: B2B Marketplace
+
 - Duplicate review (same booking + service) → throw `BusinessRuleException`
 - Review oleh agency yang belum menggunakan service → throw `ForbiddenException`
 - Rating di luar range 1-5 → throw `ValidationException`
 
 #### Modul 9: Reporting
+
 - Report generation timeout (> 10 detik) → return partial result + warning
 - No data untuk periode yang diminta → return empty report, bukan error
 
@@ -1030,37 +1343,39 @@ Phase 2 menggunakan kombinasi **unit tests** (example-based) dan **property-base
 **Library:** [FsCheck](https://fscheck.github.io/FsCheck/) untuk .NET 8 (atau [Hedgehog](https://github.com/hedgehogqa/fsharp-hedgehog) sebagai alternatif)
 
 **Konfigurasi:**
+
 - Minimum **100 iterations** per property test
 - Setiap property test HARUS mereferensikan property dari design document
 - Tag format: `Feature: phase-2-erp-modules, Property {number}: {property_text}`
 
 **Property Tests yang Harus Diimplementasikan:**
 
-| Property | Modul | Deskripsi | Complexity |
-|----------|-------|-----------|------------|
-| 1 | Tech Debt | Materiality effective pax = max(actual, materiality) | Low |
-| 2 | Tech Debt | TravelerType detection deterministic + age bracket | Low |
-| 3 | Tech Debt | Total harga = sum harga per-traveler | Medium |
-| 4 | Invoice | Invoice numbering sequential, gapless, unique | Medium |
-| 5 | Invoice | DPP + PPN = Total (tax invariant) | Low |
-| 6 | Passport | MRZ parse/format round-trip | Medium |
-| 7 | Funder | Funding list filtering IsFundingPhase | Low |
-| 8 | Funder | ReturnPercentage range validation | Low |
-| 9 | Funder | Bagi hasil = profit × percentage | Low |
-| 10 | Finance | COA tree traversal valid path ≤ 5 levels | Medium |
-| 11 | Finance | Parent account posting restriction | Low |
-| 12 | Finance | Journal entry debit = kredit | Low |
-| 13 | Finance | Account balance confluence (order-independent) | High |
-| 14 | Finance | AR payment ≤ original amount | Low |
-| 15 | Finance | AP payment ≤ original amount | Low |
-| 16 | Marketplace | Rating range 1-5 | Low |
-| 17 | Reporting | Balance Sheet: Assets = Liabilities + Equity | High |
-| 18 | Reporting | Trial Balance: debit = kredit | Medium |
-| 19 | Marketplace | Review average calculation | Low |
+| Property | Modul       | Deskripsi                                            | Complexity |
+| -------- | ----------- | ---------------------------------------------------- | ---------- |
+| 1        | Tech Debt   | Materiality effective pax = max(actual, materiality) | Low        |
+| 2        | Tech Debt   | TravelerType detection deterministic + age bracket   | Low        |
+| 3        | Tech Debt   | Total harga = sum harga per-traveler                 | Medium     |
+| 4        | Invoice     | Invoice numbering sequential, gapless, unique        | Medium     |
+| 5        | Invoice     | DPP + PPN = Total (tax invariant)                    | Low        |
+| 6        | Passport    | MRZ parse/format round-trip                          | Medium     |
+| 7        | Funder      | Funding list filtering IsFundingPhase                | Low        |
+| 8        | Funder      | ReturnPercentage range validation                    | Low        |
+| 9        | Funder      | Bagi hasil = profit × percentage                     | Low        |
+| 10       | Finance     | COA tree traversal valid path ≤ 5 levels             | Medium     |
+| 11       | Finance     | Parent account posting restriction                   | Low        |
+| 12       | Finance     | Journal entry debit = kredit                         | Low        |
+| 13       | Finance     | Account balance confluence (order-independent)       | High       |
+| 14       | Finance     | AR payment ≤ original amount                         | Low        |
+| 15       | Finance     | AP payment ≤ original amount                         | Low        |
+| 16       | Marketplace | Rating range 1-5                                     | Low        |
+| 17       | Reporting   | Balance Sheet: Assets = Liabilities + Equity         | High       |
+| 18       | Reporting   | Trial Balance: debit = kredit                        | Medium     |
+| 19       | Marketplace | Review average calculation                           | Low        |
 
 ### Unit Tests (Example-Based)
 
 Unit tests fokus pada:
+
 - **Specific scenarios**: Negotiation flow steps, dispute workflow transitions
 - **Edge cases**: Null materiality, empty DateOfBirth, zero amount
 - **Integration points**: DOKU webhook handling, Amadeus API response parsing
@@ -1069,6 +1384,7 @@ Unit tests fokus pada:
 ### Integration Tests
 
 Integration tests untuk:
+
 - **External APIs**: DOKU production test, Amadeus flight search/booking
 - **Database**: RLS enforcement, concurrent invoice generation, audit trail
 - **Email**: Resend API delivery, retry mechanism

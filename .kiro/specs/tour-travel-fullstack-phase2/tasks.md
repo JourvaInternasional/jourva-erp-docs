@@ -24,7 +24,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Register service di DI container
     - _Requirements: 1.1.1, 1.1.2, 1.1.3, 1.1.4, 1.1.6_
 
-  - [ ]* 1.3 Tulis property test untuk materiality effective pax calculation (Property 1)
+  - [ ]\* 1.3 Tulis property test untuk materiality effective pax calculation (Property 1)
     - **Property 1: Materiality effective pax calculation**
     - Gunakan FsCheck: untuk semua `actualPax` (≥1) dan `materiality` (nullable int), verifikasi `effectivePaxCount == max(actualPax, materiality ?? actualPax)` dan `effectivePaxCount >= actualPax`
     - **Validates: Requirements 1.1.1, 1.1.2, 1.1.3, 1.1.6**
@@ -34,7 +34,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Update API controller endpoint yang sudah ada
     - _Requirements: 1.1.1, 1.1.4_
 
-  - [ ]* 1.5 Tulis unit tests untuk `MaterialityPriceCalculationService` — test edge cases: materiality null, pax = materiality, pax > materiality, pax < materiality
+  - [ ]\* 1.5 Tulis unit tests untuk `MaterialityPriceCalculationService` — test edge cases: materiality null, pax = materiality, pax > materiality, pax < materiality
     - _Requirements: 1.1.1, 1.1.2, 1.1.3_
 
 - [ ] 2. Modul 1: Tech Debt — Negosiasi FullPaymentDueDays
@@ -43,8 +43,8 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Tambahkan DbSet di ApplicationDbContext
     - Terapkan RLS filter berdasarkan `AgencyId`
     - _Requirements: 1.2.1, 1.2.6, 1.2.7_
-
       - [ ] 2.2 Implementasi `INegotiationService` dengan method: `CreateNegotiationAsync`, `RespondNegotiationAsync`, `GetNegotiationHistoryAsync`. Validasi bahwa service memiliki `PaymentTermsEnabled = true` sebelum negosiasi.
+
     - Buat interface dan implementasi service
     - Throw `BusinessRuleException` jika `PaymentTermsEnabled` false
     - Update `JourneyActivity.NegotiationStatus` sesuai response
@@ -55,7 +55,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat `NegotiationsController` dengan endpoint: POST create, PUT respond, GET history
     - _Requirements: 1.2.1, 1.2.3, 1.2.4, 1.2.5_
 
-  - [ ]* 2.4 Tulis unit tests untuk `NegotiationService` — test flow: create → approve, create → reject, create tanpa PaymentTermsEnabled
+  - [ ]\* 2.4 Tulis unit tests untuk `NegotiationService` — test flow: create → approve, create → reject, create tanpa PaymentTermsEnabled
     - _Requirements: 1.2.2, 1.2.4, 1.2.5_
 
 - [ ] 3. Modul 1: Tech Debt — TravelerType dan Kalkulasi Harga
@@ -71,12 +71,12 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Logika pricing: lookup TravelerTypePricingRule, apply discount
     - _Requirements: 1.3.2, 1.3.3, 1.3.5, 1.3.7_
 
-  - [ ]* 3.3 Tulis property test untuk TravelerType auto-detection (Property 2)
+  - [ ]\* 3.3 Tulis property test untuk TravelerType auto-detection (Property 2)
     - **Property 2: TravelerType auto-detection deterministic dan sesuai age bracket**
     - Gunakan FsCheck: untuk semua DateOfBirth dan DepartureDate valid, verifikasi age bracket benar dan idempotence
     - **Validates: Requirements 1.3.2, 1.3.7, 1.3.9**
 
-  - [ ]* 3.4 Tulis property test untuk total harga journey = sum harga per-traveler (Property 3)
+  - [ ]\* 3.4 Tulis property test untuk total harga journey = sum harga per-traveler (Property 3)
     - **Property 3: TravelerType pricing — total harga journey = sum harga per-traveler**
     - Gunakan FsCheck: untuk semua list travelers dengan TravelerType dan pricing rules, verifikasi total = sum individual
     - **Validates: Requirements 1.3.5, 1.3.8**
@@ -87,7 +87,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat endpoint CRUD untuk TravelerTypePricingRule
     - _Requirements: 1.3.2, 1.3.3, 1.3.4, 1.3.6_
 
-  - [ ]* 3.6 Tulis unit tests untuk `TravelerTypeService` — test: age boundary (tepat 2 tahun, tepat 12 tahun), null DateOfBirth, manual override, pricing calculation
+  - [ ]\* 3.6 Tulis unit tests untuk `TravelerTypeService` — test: age boundary (tepat 2 tahun, tepat 12 tahun), null DateOfBirth, manual override, pricing calculation
     - _Requirements: 1.3.2, 1.3.5, 1.3.7_
 
 - [ ] 4. Checkpoint — Pastikan semua tests Modul 1 pass
@@ -112,7 +112,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Support test untuk subscription dan booking payments
     - _Requirements: 2.1.1, 2.1.5, 2.1.7_
 
-  - [ ]* 5.4 Tulis unit tests untuk DOKU webhook signature verification dan status update flow
+  - [ ]\* 5.4 Tulis unit tests untuk DOKU webhook signature verification dan status update flow
     - _Requirements: 2.1.3, 2.1.4_
 
 - [ ] 6. Modul 3: Invoice & PDF — Setup Engine dan Penomoran
@@ -128,7 +128,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Auto-create InvoiceSequence record jika belum ada untuk bulan tersebut
     - _Requirements: 3.2.1, 3.2.2, 3.2.3, 3.2.4, 3.2.5_
 
-  - [ ]* 6.3 Tulis property test untuk invoice numbering (Property 4)
+  - [ ]\* 6.3 Tulis property test untuk invoice numbering (Property 4)
     - **Property 4: Invoice numbering — sequential, gapless, unique, dan format valid**
     - Gunakan FsCheck: untuk N invoice dalam satu agency/bulan, verifikasi sequential 0001..N, gapless, unique, format valid
     - **Validates: Requirements 3.2.1, 3.2.2, 3.2.5, 3.2.6**
@@ -140,12 +140,12 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Gunakan rounding strategy yang konsisten (banker's rounding)
     - _Requirements: 3.3.1, 3.3.2, 3.3.4, 3.3.5, 3.3.6_
 
-  - [ ]* 6.5 Tulis property test untuk tax calculation (Property 5)
+  - [ ]\* 6.5 Tulis property test untuk tax calculation (Property 5)
     - **Property 5: Tax calculation — DPP + PPN = Total (invariant)**
     - Gunakan FsCheck: untuk semua amount > 0 dan kedua mode, verifikasi `DPP + PPN == Total`
     - **Validates: Requirements 3.3.1, 3.3.4, 3.3.5, 3.3.6, 3.3.7**
 
-  - [ ]* 6.6 Tulis unit tests untuk `TaxCalculationService` dan `InvoiceNumberGenerator` — test edge cases: amount 0, concurrent generation, month rollover
+  - [ ]\* 6.6 Tulis unit tests untuk `TaxCalculationService` dan `InvoiceNumberGenerator` — test edge cases: amount 0, concurrent generation, month rollover
     - _Requirements: 3.2.3, 3.3.5, 3.3.6_
 
 - [ ] 7. Modul 3: Invoice & PDF — Template dan Email Delivery
@@ -169,7 +169,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Endpoint resend untuk kirim ulang manual dari dashboard
     - _Requirements: 3.5.1, 3.5.7_
 
-  - [ ]* 7.4 Tulis unit tests untuk `PdfInvoiceService` dan `InvoiceEmailService` — test: PDF generation, email send success/failure, retry logic
+  - [ ]\* 7.4 Tulis unit tests untuk `PdfInvoiceService` dan `InvoiceEmailService` — test: PDF generation, email send success/failure, retry logic
     - _Requirements: 3.1.5, 3.5.5, 3.5.6_
 
 - [ ] 8. Checkpoint — Pastikan semua tests Modul 2 dan 3 pass
@@ -205,7 +205,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Return user-friendly error jika API unavailable
     - _Requirements: 4.1.1, 4.1.8_
 
-  - [ ]* 9.5 Tulis unit tests untuk `AmadeusFlightSearchService` — test: search parameters mapping, response parsing, cache hit/miss, API error handling
+  - [ ]\* 9.5 Tulis unit tests untuk `AmadeusFlightSearchService` — test: search parameters mapping, response parsing, cache hit/miss, API error handling
     - _Requirements: 4.1.2, 4.1.7, 4.1.8_
 
 - [ ] 10. Modul 4: Amadeus Integration — Flight Booking
@@ -221,7 +221,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Generate e-ticket document
     - _Requirements: 4.2.3, 4.2.5, 4.2.7_
 
-  - [ ]* 10.3 Tulis unit tests untuk `AmadeusFlightBookingService` — test: booking success, booking failure + rollback, cancellation
+  - [ ]\* 10.3 Tulis unit tests untuk `AmadeusFlightBookingService` — test: booking success, booking failure + rollback, cancellation
     - _Requirements: 4.2.3, 4.2.6, 4.2.7_
 
 - [ ] 11. Modul 5: Passport OCR — Upload dan MRZ Parsing
@@ -231,7 +231,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Handle check digit validation
     - _Requirements: 5.1.4, 5.1.9_
 
-  - [ ]* 11.2 Tulis property test untuk MRZ round-trip (Property 6)
+  - [ ]\* 11.2 Tulis property test untuk MRZ round-trip (Property 6)
     - **Property 6: MRZ round-trip — parse kemudian format menghasilkan data equivalent**
     - Gunakan FsCheck: untuk semua valid `MrzData`, `ParseMrz(FormatToMrz(data))` menghasilkan data equivalent
     - **Validates: Requirements 5.1.9**
@@ -249,68 +249,169 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Endpoint confirm: simpan data ke Traveler entity, link gambar passport
     - _Requirements: 5.1.5, 5.1.6, 5.1.8_
 
-  - [ ]* 11.5 Tulis unit tests untuk `MrzParserService` — test: valid MRZ parsing, invalid MRZ handling, edge cases (nama panjang, karakter khusus)
+  - [ ]\* 11.5 Tulis unit tests untuk `MrzParserService` — test: valid MRZ parsing, invalid MRZ handling, edge cases (nama panjang, karakter khusus)
     - _Requirements: 5.1.4, 5.1.7_
 
 - [ ] 12. Checkpoint — Pastikan semua tests Modul 4 dan 5 pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 13. Modul 6: Funder Flow — Role, Entity, dan Konfigurasi
-  - [ ] 13.1 Tambahkan role `FUNDER` ke Auth system. Buat entity `Funder` (UserId, CompanyName, ContactPerson, Phone, Email, BankAccountNumber, BankName, Status). Buat entity `FundingConfig` (JourneyId, ReturnPercentage, IsFundingPhase, TotalFundingNeeded, FundingStatus). Buat entity `FundingTransaction` (FundingConfigId, FunderId, Amount, Status, PaymentReference, FundedAt). Buat entity `FunderPayment` (FundingTransactionId, FunderId, SupplierId, JourneyActivityId, Amount, PaymentType, Status, CompletedAt). Buat EF Core migration. Terapkan RLS pada semua entity baru.
+- [x] 13. Modul 6: Funder Flow — Role, Entity, dan Konfigurasi
+  - [x] 13.1 Tambahkan role `FUNDER` ke Auth system. Buat entity `Funder` (UserId, CompanyName, ContactPerson, Phone, Email, BankAccountNumber, BankName, Status). Buat entity `FundingConfig` (JourneyId, ReturnPercentage, IsFundingPhase, TotalFundingNeeded, FundingStatus). Buat entity `FundingTransaction` (FundingConfigId, FunderId, Amount, Status, PaymentReference, FundedAt). Buat entity `FunderPayment` (FundingTransactionId, FunderId, SupplierId, JourneyActivityId, Amount, PaymentType, Status, CompletedAt). Buat EF Core migration. Terapkan RLS pada semua entity baru.
     - Buat entities, enums, EF Core configurations
     - Tambahkan FUNDER role ke permission system
     - Konfigurasi RLS policies
     - Buat halaman registrasi dan profil funder
     - _Requirements: 6.1.1, 6.1.2, 6.1.3, 6.1.4, 6.1.5_
 
-  - [ ] 13.2 Implementasi `IFundingService` — method `ConfigureFundingAsync`: validasi `ReturnPercentage` dalam range [0.1, 50.0], set `TotalFundingNeeded` = BaseCost journey. Tambahkan section "Funding Configuration" pada journey creation flow.
+  - [x] 13.2 Implementasi `IFundingService` — method `ConfigureFundingAsync`: validasi `ReturnPercentage` dalam range [0.1, 50.0], set `TotalFundingNeeded` = BaseCost journey. Tambahkan section "Funding Configuration" pada journey creation flow.
     - Buat interface dan implementasi service
     - Validasi range ReturnPercentage
     - Toggle IsFundingPhase untuk menampilkan/sembunyikan di Funding List
     - _Requirements: 6.2.1, 6.2.2, 6.2.3, 6.2.4, 6.2.5, 6.2.6_
 
-  - [ ]* 13.3 Tulis property test untuk ReturnPercentage validation (Property 8)
+  - [ ]\* 13.3 Tulis property test untuk ReturnPercentage validation (Property 8)
     - **Property 8: ReturnPercentage validation — range 0.1% sampai 50%**
     - Gunakan FsCheck: verifikasi validasi menerima [0.1, 50.0] dan menolak di luar range
     - **Validates: Requirements 6.2.4**
 
-  - [ ]* 13.4 Tulis property test untuk funding list filtering (Property 7)
+  - [ ]\* 13.4 Tulis property test untuk funding list filtering (Property 7)
     - **Property 7: Funding list filtering — journey muncul iff IsFundingPhase = true**
     - Gunakan FsCheck: untuk semua FundingConfig, journey muncul di list iff `IsFundingPhase == true` dan `FundingStatus == "open"`
     - **Validates: Requirements 6.2.3, 6.2.5**
 
-- [ ] 14. Modul 6: Funder Flow — Pendanaan, Split Payment, dan Bagi Hasil
-  - [ ] 14.1 Implementasi funding transaction flow: `CreateFundingTransactionAsync` (buat transaksi pending), `ProcessFundingPaymentAsync` (proses pembayaran via payment gateway). Buat Funding List page query yang menampilkan journey dengan `IsFundingPhase = true` dan `FundingStatus = open`.
+- [x] 14. Modul 6: Funder Flow — Pendanaan, Split Payment, dan Bagi Hasil
+  - [x] 14.1 Implementasi funding transaction flow: `CreateFundingTransactionAsync` (buat transaksi pending), `ProcessFundingPaymentAsync` (proses pembayaran via payment gateway). Buat Funding List page query yang menampilkan journey dengan `IsFundingPhase = true` dan `FundingStatus = open`.
     - Implementasi method di `FundingService`
     - Integrasikan dengan `PaymentGatewayFactory` untuk pembayaran funder
     - Update `FundingConfig.FundingStatus` ke "funded" saat fully funded
     - _Requirements: 6.3.1, 6.3.2, 6.3.3, 6.3.4, 6.3.5, 6.3.6_
 
-  - [ ] 14.2 Implementasi `IFunderSplitPaymentService` — split pembayaran funder ke supplier-supplier berdasarkan JourneyActivity cost breakdown. Buat `FunderPayment` record per supplier. Implementasi retry logic jika split payment gagal. Kirim notifikasi ke supplier.
+  - [x] 14.2 Implementasi `IFunderSplitPaymentService` — split pembayaran funder ke supplier-supplier berdasarkan JourneyActivity cost breakdown. Buat `FunderPayment` record per supplier. Implementasi retry logic jika split payment gagal. Kirim notifikasi ke supplier.
     - Buat interface dan implementasi service
     - Split berdasarkan proporsi cost per JourneyActivity
     - Update `PaymentStatus` pada JourneyActivity ke "fully_paid"
     - Retry + log untuk manual reconciliation jika gagal
     - _Requirements: 6.4.1, 6.4.2, 6.4.3, 6.4.4, 6.4.5_
 
-  - [ ] 14.3 Implementasi kalkulasi dan release bagi hasil: `CalculateBagiHasilAsync` — hitung `(SellingPrice - BaseCost) × ReturnPercentage / 100`. `ReleaseBagiHasilAsync` — disbursement ke funder via payment gateway saat semua booking fully_paid. Buat funder dashboard: total invested, total bagi hasil, pending, ROI.
+  - [x] 14.3 Implementasi kalkulasi dan release bagi hasil: `CalculateBagiHasilAsync` — hitung `(SellingPrice - BaseCost) × ReturnPercentage / 100`. `ReleaseBagiHasilAsync` — disbursement ke funder via payment gateway saat semua booking fully_paid. Buat funder dashboard: total invested, total bagi hasil, pending, ROI.
     - Implementasi method di `FundingService`
     - Buat `FunderPayment` dengan type "bagi_hasil"
     - Buat query untuk funder dashboard metrics
     - _Requirements: 6.5.1, 6.5.2, 6.5.3, 6.5.4, 6.5.5_
 
-  - [ ]* 14.4 Tulis property test untuk bagi hasil calculation (Property 9)
+  - [ ]\* 14.4 Tulis property test untuk bagi hasil calculation (Property 9)
     - **Property 9: Bagi hasil calculation — amount = profit × return percentage**
     - Gunakan FsCheck: untuk semua SellingPrice, BaseCost, ReturnPercentage, verifikasi `bagiHasil == (SellingPrice - BaseCost) × ReturnPercentage / 100`
     - **Validates: Requirements 6.5.1, 6.5.2, 6.5.6**
 
-  - [ ] 14.5 Buat MediatR Commands dan Queries: `ConfigureFundingCommand`, `CreateFundingTransactionCommand`, `ProcessFundingPaymentCommand`, `CalculateBagiHasilQuery`, `ReleaseBagiHasilCommand`, `GetFundingListQuery`, `GetFunderDashboardQuery`. Buat `FundingController` dan `FunderController` dengan endpoints lengkap.
+  - [x] 14.5 Buat MediatR Commands dan Queries: `ConfigureFundingCommand`, `CreateFundingTransactionCommand`, `ProcessFundingPaymentCommand`, `CalculateBagiHasilQuery`, `ReleaseBagiHasilCommand`, `GetFundingListQuery`, `GetFunderDashboardQuery`. Buat `FundingController` dan `FunderController` dengan endpoints lengkap.
     - Buat commands, queries, validators, handlers
     - Buat controllers dengan endpoints untuk agency (configure funding) dan funder (list, invest, dashboard)
     - _Requirements: 6.2.1, 6.3.1, 6.5.5_
 
-  - [ ]* 14.6 Tulis unit tests untuk `FundingService` dan `FunderSplitPaymentService` — test: funding flow end-to-end, split payment calculation, bagi hasil edge cases (zero profit)
+  - [ ]\* 14.6 Tulis unit tests untuk `FundingService` dan `FunderSplitPaymentService` — test: funding flow end-to-end, split payment calculation, bagi hasil edge cases (zero profit)
     - _Requirements: 6.3.3, 6.4.1, 6.5.2_
+
+- [ ] 14A. Modul 6: Funder Flow — Extended Journey Detail API (Backend)
+  - [ ] 14A.1 Buat entity `JourneyItinerary` (JourneyId FK, Day int, Title string, City string, Activities JSON string[], SortOrder int). Buat entity `JourneyHighlight` (JourneyId FK, Text string, SortOrder int). Buat entity `JourneyCostBreakdown` (JourneyId FK, Category string, Label string, Amount decimal, Percentage decimal, Icon string, Color string, SortOrder int). Buat entity `JourneyDocument` (JourneyId FK, Name string, Type string, Status string, Icon string, Description string, FileUrl string nullable). Buat EF Core migration. Terapkan RLS. Tambahkan DbSet dan Fluent API configuration.
+    - Buat 4 entities baru di Domain layer
+    - Tambahkan navigation properties pada entity `Journey`
+    - Buat migration: `dotnet ef migrations add AddJourneyDetailEntities`
+    - _Requirements: 6.3a.2, 6.3a.3, 6.3a.4, 6.3a.5, 6.3a.6, 6.3a.7_
+
+  - [ ] 14A.2 Extend `FundingJourneyDetailDto` di `FunderController.cs` — tambahkan field: `Highlights` (List<string>), `Itinerary` (List<ItineraryDayDto>), `IncludedServices` (List<IncludedServiceDto>), `CostBreakdown` (List<CostBreakdownItemDto>), `Documents` (List<JourneyDocumentDto>), `AgencyInfo` (AgencyInfoDto). Buat semua DTO classes sesuai design document. Update endpoint `GET /api/funder/funding-list/{journeyId}` untuk Include dan map semua relasi baru.
+    - Extend DTO yang sudah ada, JANGAN buat DTO baru terpisah
+    - Tambahkan `.Include(j => j.JourneyItineraries)`, `.Include(j => j.JourneyHighlights)`, `.Include(j => j.JourneyCostBreakdowns)`, `.Include(j => j.JourneyDocuments)` pada query
+    - Map `AgencyInfo` dari data Agency entity (CompanyName, total journeys count, years operating, rating, verified status)
+    - Map `IncludedServices` dari `JourneyActivities` yang sudah ada (icon berdasarkan SourceType, label, detail)
+    - Return empty arrays jika data belum diisi (bukan error)
+    - _Requirements: 6.3a.1, 6.3a.8, 6.3a.9_
+
+  - [ ] 14A.3 Buat MediatR Query `GetFundingJourneyDetailQuery` dan handler — pindahkan logic dari inline controller ke proper CQRS handler. Query harus Include semua relasi baru dan return `FundingJourneyDetailDto` lengkap.
+    - Buat query class dengan `JourneyId` parameter
+    - Buat handler yang melakukan query dengan semua Include
+    - Update `FunderController.GetJourneyDetail` untuk menggunakan MediatR
+    - _Requirements: 6.3a.9_
+
+  - [ ] 14A.4 Buat CRUD endpoints untuk agency mengelola data journey detail: `POST /api/journey/{id}/itinerary` (batch upsert), `POST /api/journey/{id}/highlights` (batch upsert), `POST /api/journey/{id}/cost-breakdown` (batch upsert), `POST /api/journey/{id}/documents` (CRUD). Buat MediatR Commands dan handlers.
+    - Buat commands: `UpsertJourneyItineraryCommand`, `UpsertJourneyHighlightsCommand`, `UpsertJourneyCostBreakdownCommand`, `ManageJourneyDocumentCommand`
+    - Tambahkan endpoints di `JourneyController` atau buat `JourneyDetailController`
+    - Validasi: hanya agency pemilik journey yang bisa edit
+    - _Requirements: 6.3a.2, 6.3a.3, 6.3a.5, 6.3a.6_
+
+- [ ] 14B. Modul 6: Funder Flow — Investment Detail API (Backend)
+  - [ ] 14B.1 Buat entity `InvestmentMilestone` (FundingTransactionId FK, Date DateTime, Label string, Status string done/upcoming, SortOrder int). Buat entity `RepaymentSchedule` (FundingTransactionId FK, DueDate DateTime, Description string, Amount decimal, Status string pending/paid/overdue, Proof string nullable). Buat entity `InvestmentNotification` (FundingTransactionId FK, Date DateTime, Type string info/success/warning/error, Message string). Buat EF Core migration. Terapkan RLS.
+    - Buat 3 entities baru di Domain layer
+    - Tambahkan navigation properties pada entity `FundingTransaction`
+    - Buat migration: `dotnet ef migrations add AddInvestmentDetailEntities`
+    - _Requirements: 6.6.3, 6.6.4, 6.6.6_
+
+  - [ ] 14B.2 Buat `InvestmentDetailDto` dan semua sub-DTOs sesuai design document: `MilestoneDto`, `RepaymentScheduleItemDto`, `WaterfallDto`, `InvestmentNotificationDto`. Buat MediatR Query `GetInvestmentDetailQuery` dan handler — query FundingTransaction dengan Include semua relasi, hitung portfolio monitoring fields (total_exposure, outstanding_principal, accrued_yield, expected_repayment, overdue_days, health_status) dari data FundingTransaction + FunderPayments.
+    - `total_exposure` = FundingTransaction.Amount
+    - `outstanding_principal` = Amount - sum(FunderPayments where PaymentType="bagi_hasil" and Status="completed").Principal portion
+    - `accrued_yield` = sum(FunderPayments where PaymentType="bagi_hasil" and Status="completed").Amount
+    - `expected_repayment` = Amount + (Amount × ReturnPercentage / 100)
+    - `overdue_days` = hitung dari DueDate repayment schedule yang overdue
+    - `health_status` = "settled" jika semua paid, "healthy" jika on track, "at_risk" jika mendekati due, "overdue" jika lewat due
+    - Waterfall: `principal` = Amount, `yield` = Amount × ReturnPercentage / 100, `platform_fee` = yield × platform_fee_rate, `partner_fee` = 0, `residual_to_agency` = yield - platform_fee, `total_to_funder` = principal + yield
+    - _Requirements: 6.6.2, 6.6.3, 6.6.4, 6.6.5, 6.6.6_
+
+  - [ ] 14B.3 Buat endpoint `GET /api/funder/my-investments/{transactionId}` di `FunderController` — return `InvestmentDetailDto`. Validasi bahwa transaction milik funder yang sedang login (cek FunderId dari JWT). Return 403 jika bukan miliknya, 404 jika tidak ditemukan.
+    - Tambahkan endpoint di FunderController
+    - Gunakan MediatR query dari 14B.2
+    - Validasi ownership via CurrentUserService
+    - _Requirements: 6.6.8_
+
+  - [ ] 14B.4 Update endpoint `GET /api/funder/my-investments` — saat ini menggunakan `GetFunderDashboardQuery` dan return `dashboard.RecentInvestments`. Buat query terpisah `GetMyInvestmentsQuery` yang return SEMUA investasi (bukan hanya 10 recent). Return `List<MyInvestmentDto>` dengan semua field sesuai frontend contract.
+    - Buat `GetMyInvestmentsQuery` dan handler terpisah
+    - Query semua FundingTransactions milik funder (bukan hanya 10)
+    - Include FundingConfig → Journey → Agency untuk mapping
+    - _Requirements: 6.6.9_
+
+  - [ ] 14B.5 Buat service `IInvestmentMilestoneService` — auto-generate milestones saat FundingTransaction status berubah. Milestones: "Pendanaan Dikonfirmasi" (saat funded), "Pembayaran ke Supplier" (saat split payment), "Booking Jamaah Dibuka" (manual/event), "Keberangkatan" (dari Journey.DepartureDate), "Kepulangan" (dari Journey.ReturnDate), "Pelunasan Jamaah" (saat semua booking paid), "Bagi Hasil Dirilis" (saat bagi hasil released).
+    - Buat interface dan implementasi service
+    - Auto-create milestones saat FundingTransaction dibuat
+    - Update milestone status saat event terjadi
+    - _Requirements: 6.6.3_
+
+  - [ ] 14B.6 Buat service `IRepaymentScheduleService` — auto-generate repayment schedule saat FundingTransaction funded. Default: satu entry "Bagi Hasil + Principal" dengan due_date = Journey.ReturnDate + 30 hari. Update status saat pembayaran dilakukan.
+    - Buat interface dan implementasi service
+    - Auto-create schedule saat transaction funded
+    - Update status dan proof saat payment completed
+    - _Requirements: 6.6.4_
+
+- [ ] 14C. Modul 6: Funder Flow — Funding Decision API (Backend)
+  - [ ] 14C.1 Buat MediatR Command `CreateFundingTransactionCommand` dengan field: `FundingConfigId` (Guid), `Amount` (decimal), `TermsAccepted` (bool), `RiskAcknowledged` (bool). Buat FluentValidation validator: Amount > 0, Amount ≤ TotalFundingNeeded, TermsAccepted = true, RiskAcknowledged = true. Buat handler yang membuat FundingTransaction dan return payment URL.
+    - Tambahkan field `TermsAccepted` dan `RiskAcknowledged` pada entity `FundingTransaction`
+    - Buat command, validator, handler
+    - Handler: lookup FundingConfig, validasi funding_status = "open", create transaction, generate payment URL via PaymentGatewayFactory
+    - Return `CreateFundingTransactionResponse` dengan transactionId, paymentUrl, status
+    - _Requirements: 6.3b.1, 6.3b.2, 6.3b.4, 6.3b.5, 6.3b.6, 6.3b.7_
+
+  - [ ] 14C.2 Buat endpoint `POST /api/funder/funding-transaction` di `FunderController` — terima `CreateFundingTransactionRequest`, validasi funder authenticated, delegate ke MediatR command. Support partial funding (amount < total_funding_needed).
+    - Tambahkan endpoint di FunderController
+    - Validasi funder role dan authentication
+    - _Requirements: 6.3b.2, 6.3b.6, 6.3b.7_
+
+- [ ] 14D. Modul 6: Funder Flow — Frontend Integrasi ke Real API
+  - [ ] 14D.1 Update `funder-api.service.ts` — ganti 4 method mock (`getFundingList`, `getJourneyDetail`, `getDashboard`, `getMyInvestments`) dari `of()` ke `this.http.get()` yang hit real API endpoints. Tambahkan method baru: `getInvestmentDetail(transactionId: string)` → `GET /api/funder/my-investments/{transactionId}`, `createFundingTransaction(request)` → `POST /api/funder/funding-transaction`.
+    - Ganti `of(MOCK_FUNDING_LIST)` → `this.http.get<FundingListItem[]>(\`${this.base}/funding-list\`, { params })`
+    - Ganti `of({ ...item, ...extra })` → `this.http.get<FundingJourneyDetail>(\`${this.base}/funding-list/${journeyId}\`)`
+    - Ganti `of(MOCK_DASHBOARD)` → `this.http.get<FunderDashboard>(\`${this.base}/dashboard\`)`
+    - Ganti `of(MOCK_INVESTMENTS)` → `this.http.get<MyInvestment[]>(\`${this.base}/my-investments\`)`
+    - Hapus semua MOCK\_\* constants dari file
+    - _Requirements: 6.3.1, 6.3a.9, 6.5.5, 6.6.8, 6.6.9_
+
+  - [ ] 14D.2 Update `investment-detail.component.ts` — hapus inline `MOCK_INVESTMENT_DETAILS` constant. Inject `FunderApiService` dan panggil `getInvestmentDetail(id)` di `ngOnInit`. Tambahkan interface `InvestmentDetail` di `funder.model.ts` dengan semua field: total_exposure, outstanding_principal, accrued_yield, expected_repayment, overdue_days, health_status, milestones[], repayment_schedule[], waterfall{}, notifications[].
+    - Tambahkan interfaces di `funder.model.ts`: `InvestmentDetail`, `Milestone`, `RepaymentScheduleItem`, `Waterfall`, `InvestmentNotification`
+    - Update component untuk fetch dari API
+    - Handle loading state dan error state
+    - _Requirements: 6.6.1, 6.6.2, 6.6.3, 6.6.4, 6.6.5, 6.6.6_
+
+  - [ ] 14D.3 Update `FunderState` (NGXS) — tambahkan actions dan state untuk: `LoadInvestmentDetail`, `CreateFundingTransaction`. Update selectors sesuai kebutuhan.
+    - Tambahkan action classes di `funder.actions.ts`
+    - Tambahkan state handlers di `funder.state.ts`
+    - _Requirements: 6.6.8, 6.3b.6_
 
 - [ ] 15. Modul 7: Finance — Chart of Accounts (COA)
   - [ ] 15.1 Buat entity `COA` (AgencyId, ParentId nullable self-ref, AccountCode, AccountName, AccountType enum: Asset/Liability/Equity/Revenue/Expense, Level 1-5, IsActive, IsPostable). Buat entity `AccountMappingConfig` (AgencyId, TransactionType, DebitAccountId, CreditAccountId). Buat EF Core migration dengan unique constraint pada AccountCode per agency. Terapkan RLS.
@@ -325,12 +426,12 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Implementasi tree traversal dan validation
     - _Requirements: 7.1.2, 7.1.3, 7.1.5, 7.1.6_
 
-  - [ ]* 15.3 Tulis property test untuk COA tree traversal (Property 10)
+  - [ ]\* 15.3 Tulis property test untuk COA tree traversal (Property 10)
     - **Property 10: COA tree — traversal dari child ke root menghasilkan valid path**
     - Gunakan FsCheck: untuk semua akun, parent traversal mencapai root tanpa cycle, depth ≤ 5
     - **Validates: Requirements 7.1.2, 7.1.7**
 
-  - [ ]* 15.4 Tulis property test untuk COA posting restriction (Property 11)
+  - [ ]\* 15.4 Tulis property test untuk COA posting restriction (Property 11)
     - **Property 11: COA posting restriction — parent account tidak bisa di-posting**
     - Gunakan FsCheck: untuk semua akun dengan children, posting SHALL ditolak; hanya leaf accounts boleh posting
     - **Validates: Requirements 7.1.5**
@@ -339,7 +440,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat commands, queries, validators, handlers, dan controller
     - _Requirements: 7.1.1, 7.1.3, 7.1.6_
 
-  - [ ]* 15.6 Tulis unit tests untuk `ChartOfAccountsService` — test: create account, hierarchy validation, seeding, posting validation
+  - [ ]\* 15.6 Tulis unit tests untuk `ChartOfAccountsService` — test: create account, hierarchy validation, seeding, posting validation
     - _Requirements: 7.1.2, 7.1.4, 7.1.5_
 
 - [ ] 16. Modul 7: Finance — General Ledger (GL) dan Auto-Journal
@@ -355,12 +456,12 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Support reversal dengan linked reference
     - _Requirements: 7.2.1, 7.2.2, 7.2.5, 7.2.6, 7.2.7_
 
-  - [ ]* 16.3 Tulis property test untuk journal entry balance (Property 12)
+  - [ ]\* 16.3 Tulis property test untuk journal entry balance (Property 12)
     - **Property 12: Journal entry balance — total debit = total kredit**
     - Gunakan FsCheck: untuk semua journal entries, verifikasi sum(debit) == sum(credit), reject jika tidak balanced
     - **Validates: Requirements 7.2.2, 7.2.8, 7.3.6**
 
-  - [ ]* 16.4 Tulis property test untuk account balance confluence (Property 13)
+  - [ ]\* 16.4 Tulis property test untuk account balance confluence (Property 13)
     - **Property 13: Account balance confluence — urutan journal entries tidak mempengaruhi saldo akhir**
     - Gunakan FsCheck: untuk set journal entries, apply dalam berbagai urutan permutasi, verifikasi saldo akhir identik
     - **Validates: Requirements 7.2.9**
@@ -375,7 +476,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat commands, queries, validators, handlers, dan controller
     - _Requirements: 7.2.1, 7.2.6_
 
-  - [ ]* 16.7 Tulis unit tests untuk `GeneralLedgerService` dan `AutoJournalService` — test: balanced entry, unbalanced rejection, reversal, auto-journal dari events
+  - [ ]\* 16.7 Tulis unit tests untuk `GeneralLedgerService` dan `AutoJournalService` — test: balanced entry, unbalanced rejection, reversal, auto-journal dari events
     - _Requirements: 7.2.2, 7.2.6, 7.3.1, 7.3.2_
 
 - [ ] 17. Modul 7: Finance — Accounts Receivable (AR)
@@ -390,7 +491,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Generate aging report exportable ke PDF dan Excel
     - _Requirements: 7.4.1, 7.4.2, 7.4.3, 7.4.5, 7.4.6, 7.4.7_
 
-  - [ ]* 17.3 Tulis property test untuk AR payment invariant (Property 14)
+  - [ ]\* 17.3 Tulis property test untuk AR payment invariant (Property 14)
     - **Property 14: AR payment invariant — total pembayaran ≤ jumlah piutang**
     - Gunakan FsCheck: untuk semua ARRecord dan serangkaian ApplyPayment, verifikasi PaidAmount ≤ OriginalAmount
     - **Validates: Requirements 7.4.8**
@@ -400,7 +501,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Endpoint export ke PDF dan Excel
     - _Requirements: 7.4.3, 7.4.7_
 
-  - [ ]* 17.5 Tulis unit tests untuk `AccountsReceivableService` — test: create receivable, apply payment, partial payment, overpayment rejection, aging calculation
+  - [ ]\* 17.5 Tulis unit tests untuk `AccountsReceivableService` — test: create receivable, apply payment, partial payment, overpayment rejection, aging calculation
     - _Requirements: 7.4.2, 7.4.5, 7.4.6, 7.4.8_
 
 - [ ] 18. Modul 7: Finance — Accounts Payable (AP)
@@ -417,7 +518,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Support partial payment
     - _Requirements: 7.5.2, 7.5.3, 7.5.4, 7.5.5, 7.5.6, 7.5.7_
 
-  - [ ]* 18.3 Tulis property test untuk AP payment invariant (Property 15)
+  - [ ]\* 18.3 Tulis property test untuk AP payment invariant (Property 15)
     - **Property 15: AP payment invariant — total pembayaran ≤ jumlah bill**
     - Gunakan FsCheck: untuk semua APRecord dan serangkaian ApplyPayment, verifikasi PaidAmount ≤ OriginalAmount
     - **Validates: Requirements 7.5.8**
@@ -427,7 +528,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Endpoint export ke PDF dan Excel
     - _Requirements: 7.5.2, 7.5.3, 7.5.7_
 
-  - [ ]* 18.5 Tulis unit tests untuk `AccountsPayableService` — test: create payable, approval workflow, apply payment, overpayment rejection, aging calculation
+  - [ ]\* 18.5 Tulis unit tests untuk `AccountsPayableService` — test: create payable, approval workflow, apply payment, overpayment rejection, aging calculation
     - _Requirements: 7.5.3, 7.5.4, 7.5.6, 7.5.8_
 
 - [ ] 19. Checkpoint — Pastikan semua tests Modul 6 dan 7 pass
@@ -451,12 +552,12 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Hitung average rating: sum(ratings) / count(ratings)
     - _Requirements: 8.1.1, 8.1.2, 8.1.3, 8.1.4, 8.1.5_
 
-  - [ ]* 20.3 Tulis property test untuk rating range invariant (Property 16)
+  - [ ]\* 20.3 Tulis property test untuk rating range invariant (Property 16)
     - **Property 16: Rating range invariant — nilai rating 1-5**
     - Gunakan FsCheck: untuk semua review, verifikasi Rating dalam range [1, 5]
     - **Validates: Requirements 8.1.6**
 
-  - [ ]* 20.4 Tulis property test untuk review average calculation (Property 19)
+  - [ ]\* 20.4 Tulis property test untuk review average calculation (Property 19)
     - **Property 19: Review average calculation**
     - Gunakan FsCheck: untuk set ratings, verifikasi average == sum(ratings) / count(ratings)
     - **Validates: Requirements 8.1.3**
@@ -472,7 +573,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat commands, queries, validators, handlers, dan controllers
     - _Requirements: 8.1.1, 8.2.1_
 
-  - [ ]* 20.7 Tulis unit tests untuk `ReviewService` dan `DisputeService` — test: create review, duplicate prevention, reply, dispute workflow transitions
+  - [ ]\* 20.7 Tulis unit tests untuk `ReviewService` dan `DisputeService` — test: create review, duplicate prevention, reply, dispute workflow transitions
     - _Requirements: 8.1.2, 8.1.5, 8.2.2_
 
 - [ ] 21. Modul 8: B2B Marketplace — Analytics Dashboard
@@ -485,7 +586,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat queries, handlers, dan controller
     - _Requirements: 8.3.1, 8.3.4_
 
-  - [ ]* 21.3 Tulis unit tests untuk marketplace analytics queries — test: aggregation accuracy, filter by period, empty data handling
+  - [ ]\* 21.3 Tulis unit tests untuk marketplace analytics queries — test: aggregation accuracy, filter by period, empty data handling
     - _Requirements: 8.3.1, 8.3.4_
 
 - [ ] 22. Modul 9: Reporting & Analytics — Laporan Keuangan
@@ -500,12 +601,12 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat QuestPDF templates untuk Trial Balance, Balance Sheet, Income Statement
     - _Requirements: 9.1.5_
 
-  - [ ]* 22.3 Tulis property test untuk Balance Sheet accounting equation (Property 17)
+  - [ ]\* 22.3 Tulis property test untuk Balance Sheet accounting equation (Property 17)
     - **Property 17: Balance Sheet accounting equation — Assets = Liabilities + Equity**
     - Gunakan FsCheck: untuk semua Balance Sheet yang di-generate, verifikasi total Assets == total Liabilities + total Equity
     - **Validates: Requirements 9.1.6**
 
-  - [ ]* 22.4 Tulis property test untuk Trial Balance (Property 18)
+  - [ ]\* 22.4 Tulis property test untuk Trial Balance (Property 18)
     - **Property 18: Trial Balance — total debit = total kredit**
     - Gunakan FsCheck: untuk semua Trial Balance, verifikasi total kolom debit == total kolom kredit
     - **Validates: Requirements 9.1.7**
@@ -514,7 +615,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat queries, commands, handlers, dan controller
     - _Requirements: 9.1.1, 9.1.5_
 
-  - [ ]* 22.6 Tulis unit tests untuk `FinancialReportService` — test: trial balance accuracy, balance sheet equation, income statement calculation, empty period
+  - [ ]\* 22.6 Tulis unit tests untuk `FinancialReportService` — test: trial balance accuracy, balance sheet equation, income statement calculation, empty period
     - _Requirements: 9.1.1, 9.1.2, 9.1.3_
 
 - [ ] 23. Modul 9: Reporting & Analytics — Laporan Operasional
@@ -528,7 +629,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat queries, commands, handlers, dan controller
     - _Requirements: 9.2.1, 9.2.5, 9.2.6_
 
-  - [ ]* 23.3 Tulis unit tests untuk `OperationalReportService` — test: sales aggregation, profitability margin calculation, empty data handling
+  - [ ]\* 23.3 Tulis unit tests untuk `OperationalReportService` — test: sales aggregation, profitability margin calculation, empty data handling
     - _Requirements: 9.2.1, 9.2.2_
 
 - [ ] 24. Checkpoint — Pastikan semua tests Modul 8 dan 9 pass
@@ -553,7 +654,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Buat test untuk cross-agency data access prevention
     - _Requirements: 10.1.1, 10.1.2, 10.1.3, 10.1.4_
 
-  - [ ]* 25.3 Tulis integration tests untuk RLS enforcement dan audit trail — test: cross-agency access blocked, audit log created on financial entity changes
+  - [ ]\* 25.3 Tulis integration tests untuk RLS enforcement dan audit trail — test: cross-agency access blocked, audit log created on financial entity changes
     - _Requirements: 10.1.3, 10.2.1_
 
 - [ ] 26. Cross-Module: Wiring dan Integrasi Antar Modul
@@ -568,7 +669,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Pastikan pricing breakdown per TravelerType muncul di invoice
     - _Requirements: 3.4.4, 3.4.5, 7.4.1_
 
-  - [ ]* 26.3 Tulis integration tests untuk cross-module event flow — test: booking confirmed → AR created + journal entry created, payment received → AR updated + journal entry created
+  - [ ]\* 26.3 Tulis integration tests untuk cross-module event flow — test: booking confirmed → AR created + journal entry created, payment received → AR updated + journal entry created
     - _Requirements: 7.3.1, 7.3.2, 7.4.1_
 
 - [ ] 27. Final Checkpoint — Pastikan semua tests pass dan semua modul terintegrasi

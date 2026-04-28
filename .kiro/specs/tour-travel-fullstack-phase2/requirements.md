@@ -5,6 +5,7 @@
 Dokumen ini menspesifikasikan requirements untuk Phase 2 pengembangan platform Tour & Travel SaaS. Scope Phase 2 telah direvisi dan diprioritaskan ulang berdasarkan kebutuhan bisnis aktual. Phase 2 mencakup 9 area utama yang dikelompokkan berdasarkan prioritas: Tech Debt & Calculation Improvements, Payment Gateway Production Test, Invoice & PDF Generation, Amadeus Integration, Upload Passport Readable, Funder Flow, Finance & Accounting, B2B Marketplace Enhancement, dan Reporting & Analytics.
 
 **Platform Stack:**
+
 - Backend: .NET 8, PostgreSQL 16, EF Core 8, CQRS + MediatR, Clean Architecture
 - Frontend: Angular 20, PrimeNG 20, TailwindCSS 4, NgRx
 - Payment: Xendit + DOKU (factory pattern via `PaymentGatewayFactory`)
@@ -281,11 +282,42 @@ Dokumen ini menspesifikasikan requirements untuk Phase 2 pengembangan platform T
 #### Acceptance Criteria
 
 1. THE Funding_List_Page SHALL menampilkan semua journey dengan `IsFundingPhase = true` dan `funding_status = open`
-2. THE Funding_List_Page SHALL menampilkan informasi journey: nama, departure date, total funding needed, return percentage, agency name
+2. THE Funding_List_Page SHALL menampilkan informasi journey: nama, package_type, description, departure_date, return_date, duration_days, total_funding_needed, return_percentage, estimated_bagi_hasil, funding_status, total_quota, cover_image_url, agency_name
 3. WHEN funder memilih journey untuk didanai, THE System SHALL membuat FundingTransaction dengan status "pending_payment"
 4. THE System SHALL mengarahkan funder ke payment gateway untuk melakukan pembayaran
 5. WHEN pembayaran funder berhasil, THE System SHALL memperbarui FundingTransaction status menjadi "funded"
 6. WHEN journey fully funded, THE System SHALL memperbarui FundingConfig.funding_status menjadi "funded"
+7. THE Funding_List_Page SHALL mendukung filter berdasarkan `package_type` (umrah, hajj, halal_tour, dll.) via query parameter
+
+### Requirement 6.3a: Journey Detail untuk Funder (Extended)
+
+**User Story:** Sebagai funder, saya ingin melihat detail lengkap journey termasuk itinerary, breakdown biaya, dokumen pendukung, dan profil agency, sehingga saya bisa melakukan due diligence sebelum mendanai.
+
+#### Acceptance Criteria
+
+1. THE Journey_Detail_Page SHALL menampilkan semua field dari Funding List ditambah field extended berikut
+2. THE Journey_Detail_Page SHALL menampilkan `highlights` — daftar keunggulan utama journey (array of string)
+3. THE Journey_Detail_Page SHALL menampilkan `itinerary` — jadwal perjalanan per hari dengan field: `day` (int), `title` (string), `activities` (string[]), `city` (string)
+4. THE Journey_Detail_Page SHALL menampilkan `included_services` — daftar layanan yang termasuk dengan field: `icon` (string, PrimeNG icon class), `label` (string), `detail` (string)
+5. THE Journey_Detail_Page SHALL menampilkan `cost_breakdown` — breakdown komponen biaya dengan field: `category` (string: hotel/flight/visa/transport/handling/insurance/operational), `label` (string), `amount` (decimal), `percentage` (decimal), `icon` (string), `color` (string, tailwind bg class)
+6. THE Journey_Detail_Page SHALL menampilkan `documents` — daftar dokumen pendukung dengan field: `name` (string), `type` (string: invoice/manifest/itinerary/booking/payment), `status` (enum: available/pending/not_available), `icon` (string), `description` (string)
+7. THE Journey_Detail_Page SHALL menampilkan `agency_info` — profil agency dengan field: `name` (string), `total_journeys` (int), `years_operating` (int), `rating` (decimal), `verified` (bool)
+8. THE Journey_Detail_Page SHALL menampilkan `service_count` — jumlah layanan yang termasuk dalam journey
+9. THE API endpoint `GET /api/funder/funding-list/{journeyId}` SHALL mengembalikan semua field di atas
+
+### Requirement 6.3b: Funding Decision (Pendanaan Journey)
+
+**User Story:** Sebagai funder, saya ingin bisa memutuskan untuk mendanai journey secara penuh atau parsial, dengan memahami risiko dan menyetujui terms, sehingga proses pendanaan transparan dan aman.
+
+#### Acceptance Criteria
+
+1. THE Funding_Decision_Flow SHALL menampilkan dialog 3 langkah: (1) Input Nominal Pendanaan, (2) Risk Acknowledgement & Terms, (3) Konfirmasi
+2. THE System SHALL mendukung pendanaan penuh (full funding) dan parsial (partial funding) — funder bisa memasukkan nominal yang kurang dari `total_funding_needed`
+3. WHEN funder memasukkan nominal, THE System SHALL menampilkan estimasi bagi hasil berdasarkan `return_percentage` dan nominal yang dimasukkan
+4. THE System SHALL menampilkan risk acknowledgement checklist yang harus dicentang sebelum commit
+5. THE System SHALL menampilkan terms & conditions yang harus disetujui (e-sign berupa checklist + timestamp)
+6. WHEN funder mengkonfirmasi pendanaan, THE System SHALL membuat `FundingTransaction` dengan amount sesuai nominal dan mengarahkan ke payment gateway
+7. THE API endpoint `POST /api/funder/funding-transaction` SHALL menerima: `funding_config_id` (Guid), `amount` (decimal), `terms_accepted` (bool), `risk_acknowledged` (bool)
 
 ### Requirement 6.4: Split Payment ke Supplier
 
@@ -309,8 +341,24 @@ Dokumen ini menspesifikasikan requirements untuk Phase 2 pengembangan platform T
 2. THE System SHALL menghitung bagi hasil dari profit journey: (SellingPrice - BaseCost) × ReturnPercentage
 3. WHEN semua booking pada journey sudah fully_paid, THE System SHALL merelease bagi hasil ke funder melalui payment gateway (disbursement)
 4. THE System SHALL mencatat bagi hasil sebagai FunderPayment dengan type "bagi_hasil"
-5. THE System SHALL menampilkan dashboard funder dengan: total invested, total bagi hasil received, pending bagi hasil, ROI percentage
+5. THE System SHALL menampilkan dashboard funder dengan: total invested, total bagi hasil received, pending bagi hasil, ROI percentage, total_journeys_funded, recent_investments (list MyInvestment)
 6. FOR ALL bagi hasil, jumlah yang direlease SHALL sama dengan (total profit journey × return percentage) (calculation property)
+
+### Requirement 6.6: Investment Detail — Portfolio Monitoring & Repayment
+
+**User Story:** Sebagai funder, saya ingin melihat detail investasi saya per journey termasuk portfolio monitoring, jadwal repayment, dan waterfall settlement, sehingga saya bisa memantau kesehatan investasi secara real-time.
+
+#### Acceptance Criteria
+
+1. THE Investment_Detail_Page SHALL menampilkan informasi dasar investasi: journey_name, agency_name, package_type, departure_date, return_date
+2. THE Investment_Detail_Page SHALL menampilkan Portfolio Monitoring: `total_exposure` (decimal), `outstanding_principal` (decimal), `accrued_yield` (decimal), `expected_repayment` (decimal), `overdue_days` (int), `health_status` (enum: healthy/at_risk/overdue/settled)
+3. THE Investment_Detail_Page SHALL menampilkan Timeline Milestones: array of `{ date, label, status (done/upcoming) }` — tracking progress dari pendanaan dikonfirmasi sampai bagi hasil dirilis
+4. THE Investment_Detail_Page SHALL menampilkan Repayment Schedule: array of `{ due_date, description, amount, status (pending/paid/overdue), proof (string nullable) }`
+5. THE Investment_Detail_Page SHALL menampilkan Waterfall Settlement: `{ principal, yield, platform_fee, partner_fee, residual_to_agency, total_to_funder }` — detail distribusi dana
+6. THE Investment_Detail_Page SHALL menampilkan Notifications: array of `{ date, type (info/success/warning/error), message }` — notifikasi terkait investasi
+7. THE Investment_Detail_Page SHALL mendukung export laporan portfolio ke PDF
+8. THE API endpoint `GET /api/funder/my-investments/{transactionId}` SHALL mengembalikan semua field di atas
+9. THE API endpoint `GET /api/funder/my-investments` SHALL mengembalikan list investasi dengan field: funding_transaction_id, journey_name, package_type, departure_date, amount_invested, return_percentage, estimated_bagi_hasil, actual_bagi_hasil, status, agency_name
 
 ---
 
