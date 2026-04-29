@@ -115,14 +115,14 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
   - [ ]\* 5.4 Tulis unit tests untuk DOKU webhook signature verification dan status update flow
     - _Requirements: 2.1.3, 2.1.4_
 
-- [ ] 6. Modul 3: Invoice & PDF — Setup Engine dan Penomoran
-  - [ ] 6.1 Tambahkan NuGet package QuestPDF. Buat entity `InvoiceSequence` (AgencyId, Year, Month, LastSequence) dan entity `Invoice` (InvoiceNumber format `INV-YYYYMM-NNNN`, InvoiceDate, DueDate, Subtotal, DiscountAmount, DPP, PPNRate, PPNAmount, TotalAmount, IsTaxInclusive, Status, PdfUrl). Buat entity `InvoiceLineItem` (InvoiceId, Description, Quantity, UnitPrice, Subtotal, SortOrder). Buat EF Core migration dengan unique constraint pada InvoiceNumber per agency.
+- [x] 6. Modul 3: Invoice & PDF — Setup Engine dan Penomoran
+  - [x] 6.1 Tambahkan NuGet package QuestPDF. Buat entity `InvoiceSequence` (AgencyId, Year, Month, LastSequence) dan entity `Invoice` (InvoiceNumber format `INV-YYYYMM-NNNN`, InvoiceDate, DueDate, Subtotal, DiscountAmount, DPP, PPNRate, PPNAmount, TotalAmount, IsTaxInclusive, Status, PdfUrl). Buat entity `InvoiceLineItem` (InvoiceId, Description, Quantity, UnitPrice, Subtotal, SortOrder). Buat EF Core migration dengan unique constraint pada InvoiceNumber per agency.
     - Tambahkan QuestPDF ke project dependencies
     - Buat entities, enums, EF Core configurations
     - Terapkan RLS dan unique constraint
     - _Requirements: 3.1.1, 3.2.1, 3.2.5_
 
-  - [ ] 6.2 Implementasi `IInvoiceNumberGenerator` — atomic sequential number generation menggunakan `SELECT FOR UPDATE` pada tabel `InvoiceSequence`. Format: `INV-YYYYMM-NNNN`, reset counter setiap awal bulan baru.
+  - [x] 6.2 Implementasi `IInvoiceNumberGenerator` — atomic sequential number generation menggunakan `SELECT FOR UPDATE` pada tabel `InvoiceSequence`. Format: `INV-YYYYMM-NNNN`, reset counter setiap awal bulan baru.
     - Buat interface dan implementasi service
     - Gunakan database-level locking untuk thread-safety
     - Auto-create InvoiceSequence record jika belum ada untuk bulan tersebut
@@ -133,7 +133,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Gunakan FsCheck: untuk N invoice dalam satu agency/bulan, verifikasi sequential 0001..N, gapless, unique, format valid
     - **Validates: Requirements 3.2.1, 3.2.2, 3.2.5, 3.2.6**
 
-  - [ ] 6.4 Implementasi `ITaxCalculationService` — kalkulasi PPN 11% dengan dukungan mode tax-inclusive dan tax-exclusive. Invariant: `DPP + PPN == Total`. Tax rate configurable (default 11%).
+  - [x] 6.4 Implementasi `ITaxCalculationService` — kalkulasi PPN 11% dengan dukungan mode tax-inclusive dan tax-exclusive. Invariant: `DPP + PPN == Total`. Tax rate configurable (default 11%).
     - Buat interface dan implementasi service
     - Mode inclusive: `DPP = Total / (1 + rate)`, `PPN = Total - DPP`
     - Mode exclusive: `PPN = DPP × rate`, `Total = DPP + PPN`
@@ -148,22 +148,22 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
   - [ ]\* 6.6 Tulis unit tests untuk `TaxCalculationService` dan `InvoiceNumberGenerator` — test edge cases: amount 0, concurrent generation, month rollover
     - _Requirements: 3.2.3, 3.3.5, 3.3.6_
 
-- [ ] 7. Modul 3: Invoice & PDF — Template dan Email Delivery
-  - [ ] 7.1 Implementasi `IPdfInvoiceService` menggunakan QuestPDF — buat template PDF invoice profesional dengan: header (logo agency, nama, alamat, kontak), info customer, nomor invoice, tanggal terbit/jatuh tempo, detail items (tabel), ringkasan (subtotal, diskon, DPP, PPN, total), info pembayaran, terms & conditions. Format A4 portrait, support Unicode (Bahasa Indonesia, Arab).
+- [x] 7. Modul 3: Invoice & PDF — Template dan Email Delivery
+  - [x] 7.1 Implementasi `IPdfInvoiceService` menggunakan QuestPDF — buat template PDF invoice profesional dengan: header (logo agency, nama, alamat, kontak), info customer, nomor invoice, tanggal terbit/jatuh tempo, detail items (tabel), ringkasan (subtotal, diskon, DPP, PPN, total), info pembayaran, terms & conditions. Format A4 portrait, support Unicode (Bahasa Indonesia, Arab).
     - Buat interface dan implementasi service
     - Buat QuestPDF document template class
     - Load agency branding dari database (logo, nama, alamat)
     - Pastikan file size < 2MB dan generation time < 3 detik
     - _Requirements: 3.1.2, 3.1.3, 3.1.4, 3.1.5, 3.4.1, 3.4.2, 3.4.3, 3.4.4, 3.4.5, 3.4.6, 3.4.7, 3.4.8_
 
-  - [ ] 7.2 Buat entity `EmailDeliveryLog` (InvoiceId, RecipientEmail, Status, RetryCount, SentAt, LastRetryAt). Implementasi `IInvoiceEmailService` — kirim invoice PDF via Resend API dengan template email profesional. Implementasi retry logic (max 3 kali, exponential backoff). Catat status pengiriman.
+  - [x] 7.2 Buat entity `EmailDeliveryLog` (InvoiceId, RecipientEmail, Status, RetryCount, SentAt, LastRetryAt). Implementasi `IInvoiceEmailService` — kirim invoice PDF via Resend API dengan template email profesional. Implementasi retry logic (max 3 kali, exponential backoff). Catat status pengiriman.
     - Buat entity dan EF Core migration
     - Buat interface dan implementasi service
     - Integrasikan dengan Resend API yang sudah dikonfigurasi
     - Implementasi background retry mechanism
     - _Requirements: 3.5.1, 3.5.2, 3.5.3, 3.5.4, 3.5.5, 3.5.6_
 
-  - [ ] 7.3 Buat MediatR Commands dan Queries: `GenerateInvoiceCommand`, `SendInvoiceEmailCommand`, `ResendInvoiceEmailCommand`, `GetInvoiceQuery`, `GetInvoiceListQuery`. Buat `InvoicesController` dengan endpoints: POST generate, POST send-email, POST resend-email, GET by id, GET list.
+  - [x] 7.3 Buat MediatR Commands dan Queries: `GenerateInvoiceCommand`, `SendInvoiceEmailCommand`, `ResendInvoiceEmailCommand`, `GetInvoiceQuery`, `GetInvoiceListQuery`. Buat `InvoicesController` dengan endpoints: POST generate, POST send-email, POST resend-email, GET by id, GET list.
     - Buat commands, queries, validators, handlers
     - Buat controller dengan endpoints lengkap
     - Endpoint resend untuk kirim ulang manual dari dashboard
@@ -312,14 +312,14 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
   - [ ]\* 14.6 Tulis unit tests untuk `FundingService` dan `FunderSplitPaymentService` — test: funding flow end-to-end, split payment calculation, bagi hasil edge cases (zero profit)
     - _Requirements: 6.3.3, 6.4.1, 6.5.2_
 
-- [ ] 14A. Modul 6: Funder Flow — Extended Journey Detail API (Backend)
-  - [ ] 14A.1 Buat entity `JourneyItinerary` (JourneyId FK, Day int, Title string, City string, Activities JSON string[], SortOrder int). Buat entity `JourneyHighlight` (JourneyId FK, Text string, SortOrder int). Buat entity `JourneyCostBreakdown` (JourneyId FK, Category string, Label string, Amount decimal, Percentage decimal, Icon string, Color string, SortOrder int). Buat entity `JourneyDocument` (JourneyId FK, Name string, Type string, Status string, Icon string, Description string, FileUrl string nullable). Buat EF Core migration. Terapkan RLS. Tambahkan DbSet dan Fluent API configuration.
+- [x] 14A. Modul 6: Funder Flow — Extended Journey Detail API (Backend)
+  - [x] 14A.1 Buat entity `JourneyItinerary` (JourneyId FK, Day int, Title string, City string, Activities JSON string[], SortOrder int). Buat entity `JourneyHighlight` (JourneyId FK, Text string, SortOrder int). Buat entity `JourneyCostBreakdown` (JourneyId FK, Category string, Label string, Amount decimal, Percentage decimal, Icon string, Color string, SortOrder int). Buat entity `JourneyDocument` (JourneyId FK, Name string, Type string, Status string, Icon string, Description string, FileUrl string nullable). Buat EF Core migration. Terapkan RLS. Tambahkan DbSet dan Fluent API configuration.
     - Buat 4 entities baru di Domain layer
     - Tambahkan navigation properties pada entity `Journey`
     - Buat migration: `dotnet ef migrations add AddJourneyDetailEntities`
     - _Requirements: 6.3a.2, 6.3a.3, 6.3a.4, 6.3a.5, 6.3a.6, 6.3a.7_
 
-  - [ ] 14A.2 Extend `FundingJourneyDetailDto` di `FunderController.cs` — tambahkan field: `Highlights` (List<string>), `Itinerary` (List<ItineraryDayDto>), `IncludedServices` (List<IncludedServiceDto>), `CostBreakdown` (List<CostBreakdownItemDto>), `Documents` (List<JourneyDocumentDto>), `AgencyInfo` (AgencyInfoDto). Buat semua DTO classes sesuai design document. Update endpoint `GET /api/funder/funding-list/{journeyId}` untuk Include dan map semua relasi baru.
+  - [x] 14A.2 Extend `FundingJourneyDetailDto` di `FunderController.cs` — tambahkan field: `Highlights` (List<string>), `Itinerary` (List<ItineraryDayDto>), `IncludedServices` (List<IncludedServiceDto>), `CostBreakdown` (List<CostBreakdownItemDto>), `Documents` (List<JourneyDocumentDto>), `AgencyInfo` (AgencyInfoDto). Buat semua DTO classes sesuai design document. Update endpoint `GET /api/funder/funding-list/{journeyId}` untuk Include dan map semua relasi baru.
     - Extend DTO yang sudah ada, JANGAN buat DTO baru terpisah
     - Tambahkan `.Include(j => j.JourneyItineraries)`, `.Include(j => j.JourneyHighlights)`, `.Include(j => j.JourneyCostBreakdowns)`, `.Include(j => j.JourneyDocuments)` pada query
     - Map `AgencyInfo` dari data Agency entity (CompanyName, total journeys count, years operating, rating, verified status)
@@ -327,26 +327,26 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Return empty arrays jika data belum diisi (bukan error)
     - _Requirements: 6.3a.1, 6.3a.8, 6.3a.9_
 
-  - [ ] 14A.3 Buat MediatR Query `GetFundingJourneyDetailQuery` dan handler — pindahkan logic dari inline controller ke proper CQRS handler. Query harus Include semua relasi baru dan return `FundingJourneyDetailDto` lengkap.
+  - [x] 14A.3 Buat MediatR Query `GetFundingJourneyDetailQuery` dan handler — pindahkan logic dari inline controller ke proper CQRS handler. Query harus Include semua relasi baru dan return `FundingJourneyDetailDto` lengkap.
     - Buat query class dengan `JourneyId` parameter
     - Buat handler yang melakukan query dengan semua Include
     - Update `FunderController.GetJourneyDetail` untuk menggunakan MediatR
     - _Requirements: 6.3a.9_
 
-  - [ ] 14A.4 Buat CRUD endpoints untuk agency mengelola data journey detail: `POST /api/journey/{id}/itinerary` (batch upsert), `POST /api/journey/{id}/highlights` (batch upsert), `POST /api/journey/{id}/cost-breakdown` (batch upsert), `POST /api/journey/{id}/documents` (CRUD). Buat MediatR Commands dan handlers.
+  - [x] 14A.4 Buat CRUD endpoints untuk agency mengelola data journey detail: `POST /api/journey/{id}/itinerary` (batch upsert), `POST /api/journey/{id}/highlights` (batch upsert), `POST /api/journey/{id}/cost-breakdown` (batch upsert), `POST /api/journey/{id}/documents` (CRUD). Buat MediatR Commands dan handlers.
     - Buat commands: `UpsertJourneyItineraryCommand`, `UpsertJourneyHighlightsCommand`, `UpsertJourneyCostBreakdownCommand`, `ManageJourneyDocumentCommand`
     - Tambahkan endpoints di `JourneyController` atau buat `JourneyDetailController`
     - Validasi: hanya agency pemilik journey yang bisa edit
     - _Requirements: 6.3a.2, 6.3a.3, 6.3a.5, 6.3a.6_
 
-- [ ] 14B. Modul 6: Funder Flow — Investment Detail API (Backend)
-  - [ ] 14B.1 Buat entity `InvestmentMilestone` (FundingTransactionId FK, Date DateTime, Label string, Status string done/upcoming, SortOrder int). Buat entity `RepaymentSchedule` (FundingTransactionId FK, DueDate DateTime, Description string, Amount decimal, Status string pending/paid/overdue, Proof string nullable). Buat entity `InvestmentNotification` (FundingTransactionId FK, Date DateTime, Type string info/success/warning/error, Message string). Buat EF Core migration. Terapkan RLS.
+- [x] 14B. Modul 6: Funder Flow — Investment Detail API (Backend)
+  - [x] 14B.1 Buat entity `InvestmentMilestone` (FundingTransactionId FK, Date DateTime, Label string, Status string done/upcoming, SortOrder int). Buat entity `RepaymentSchedule` (FundingTransactionId FK, DueDate DateTime, Description string, Amount decimal, Status string pending/paid/overdue, Proof string nullable). Buat entity `InvestmentNotification` (FundingTransactionId FK, Date DateTime, Type string info/success/warning/error, Message string). Buat EF Core migration. Terapkan RLS.
     - Buat 3 entities baru di Domain layer
     - Tambahkan navigation properties pada entity `FundingTransaction`
     - Buat migration: `dotnet ef migrations add AddInvestmentDetailEntities`
     - _Requirements: 6.6.3, 6.6.4, 6.6.6_
 
-  - [ ] 14B.2 Buat `InvestmentDetailDto` dan semua sub-DTOs sesuai design document: `MilestoneDto`, `RepaymentScheduleItemDto`, `WaterfallDto`, `InvestmentNotificationDto`. Buat MediatR Query `GetInvestmentDetailQuery` dan handler — query FundingTransaction dengan Include semua relasi, hitung portfolio monitoring fields (total_exposure, outstanding_principal, accrued_yield, expected_repayment, overdue_days, health_status) dari data FundingTransaction + FunderPayments.
+  - [x] 14B.2 Buat `InvestmentDetailDto` dan semua sub-DTOs sesuai design document: `MilestoneDto`, `RepaymentScheduleItemDto`, `WaterfallDto`, `InvestmentNotificationDto`. Buat MediatR Query `GetInvestmentDetailQuery` dan handler — query FundingTransaction dengan Include semua relasi, hitung portfolio monitoring fields (total_exposure, outstanding_principal, accrued_yield, expected_repayment, overdue_days, health_status) dari data FundingTransaction + FunderPayments.
     - `total_exposure` = FundingTransaction.Amount
     - `outstanding_principal` = Amount - sum(FunderPayments where PaymentType="bagi_hasil" and Status="completed").Principal portion
     - `accrued_yield` = sum(FunderPayments where PaymentType="bagi_hasil" and Status="completed").Amount
@@ -356,45 +356,45 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Waterfall: `principal` = Amount, `yield` = Amount × ReturnPercentage / 100, `platform_fee` = yield × platform_fee_rate, `partner_fee` = 0, `residual_to_agency` = yield - platform_fee, `total_to_funder` = principal + yield
     - _Requirements: 6.6.2, 6.6.3, 6.6.4, 6.6.5, 6.6.6_
 
-  - [ ] 14B.3 Buat endpoint `GET /api/funder/my-investments/{transactionId}` di `FunderController` — return `InvestmentDetailDto`. Validasi bahwa transaction milik funder yang sedang login (cek FunderId dari JWT). Return 403 jika bukan miliknya, 404 jika tidak ditemukan.
+  - [x] 14B.3 Buat endpoint `GET /api/funder/my-investments/{transactionId}` di `FunderController` — return `InvestmentDetailDto`. Validasi bahwa transaction milik funder yang sedang login (cek FunderId dari JWT). Return 403 jika bukan miliknya, 404 jika tidak ditemukan.
     - Tambahkan endpoint di FunderController
     - Gunakan MediatR query dari 14B.2
     - Validasi ownership via CurrentUserService
     - _Requirements: 6.6.8_
 
-  - [ ] 14B.4 Update endpoint `GET /api/funder/my-investments` — saat ini menggunakan `GetFunderDashboardQuery` dan return `dashboard.RecentInvestments`. Buat query terpisah `GetMyInvestmentsQuery` yang return SEMUA investasi (bukan hanya 10 recent). Return `List<MyInvestmentDto>` dengan semua field sesuai frontend contract.
+  - [x] 14B.4 Update endpoint `GET /api/funder/my-investments` — saat ini menggunakan `GetFunderDashboardQuery` dan return `dashboard.RecentInvestments`. Buat query terpisah `GetMyInvestmentsQuery` yang return SEMUA investasi (bukan hanya 10 recent). Return `List<MyInvestmentDto>` dengan semua field sesuai frontend contract.
     - Buat `GetMyInvestmentsQuery` dan handler terpisah
     - Query semua FundingTransactions milik funder (bukan hanya 10)
     - Include FundingConfig → Journey → Agency untuk mapping
     - _Requirements: 6.6.9_
 
-  - [ ] 14B.5 Buat service `IInvestmentMilestoneService` — auto-generate milestones saat FundingTransaction status berubah. Milestones: "Pendanaan Dikonfirmasi" (saat funded), "Pembayaran ke Supplier" (saat split payment), "Booking Jamaah Dibuka" (manual/event), "Keberangkatan" (dari Journey.DepartureDate), "Kepulangan" (dari Journey.ReturnDate), "Pelunasan Jamaah" (saat semua booking paid), "Bagi Hasil Dirilis" (saat bagi hasil released).
+  - [x] 14B.5 Buat service `IInvestmentMilestoneService` — auto-generate milestones saat FundingTransaction status berubah. Milestones: "Pendanaan Dikonfirmasi" (saat funded), "Pembayaran ke Supplier" (saat split payment), "Booking Jamaah Dibuka" (manual/event), "Keberangkatan" (dari Journey.DepartureDate), "Kepulangan" (dari Journey.ReturnDate), "Pelunasan Jamaah" (saat semua booking paid), "Bagi Hasil Dirilis" (saat bagi hasil released).
     - Buat interface dan implementasi service
     - Auto-create milestones saat FundingTransaction dibuat
     - Update milestone status saat event terjadi
     - _Requirements: 6.6.3_
 
-  - [ ] 14B.6 Buat service `IRepaymentScheduleService` — auto-generate repayment schedule saat FundingTransaction funded. Default: satu entry "Bagi Hasil + Principal" dengan due_date = Journey.ReturnDate + 30 hari. Update status saat pembayaran dilakukan.
+  - [x] 14B.6 Buat service `IRepaymentScheduleService` — auto-generate repayment schedule saat FundingTransaction funded. Default: satu entry "Bagi Hasil + Principal" dengan due_date = Journey.ReturnDate + 30 hari. Update status saat pembayaran dilakukan.
     - Buat interface dan implementasi service
     - Auto-create schedule saat transaction funded
     - Update status dan proof saat payment completed
     - _Requirements: 6.6.4_
 
-- [ ] 14C. Modul 6: Funder Flow — Funding Decision API (Backend)
-  - [ ] 14C.1 Buat MediatR Command `CreateFundingTransactionCommand` dengan field: `FundingConfigId` (Guid), `Amount` (decimal), `TermsAccepted` (bool), `RiskAcknowledged` (bool). Buat FluentValidation validator: Amount > 0, Amount ≤ TotalFundingNeeded, TermsAccepted = true, RiskAcknowledged = true. Buat handler yang membuat FundingTransaction dan return payment URL.
+- [x] 14C. Modul 6: Funder Flow — Funding Decision API (Backend)
+  - [x] 14C.1 Buat MediatR Command `CreateFundingTransactionCommand` dengan field: `FundingConfigId` (Guid), `Amount` (decimal), `TermsAccepted` (bool), `RiskAcknowledged` (bool). Buat FluentValidation validator: Amount > 0, Amount ≤ TotalFundingNeeded, TermsAccepted = true, RiskAcknowledged = true. Buat handler yang membuat FundingTransaction dan return payment URL.
     - Tambahkan field `TermsAccepted` dan `RiskAcknowledged` pada entity `FundingTransaction`
     - Buat command, validator, handler
     - Handler: lookup FundingConfig, validasi funding_status = "open", create transaction, generate payment URL via PaymentGatewayFactory
     - Return `CreateFundingTransactionResponse` dengan transactionId, paymentUrl, status
     - _Requirements: 6.3b.1, 6.3b.2, 6.3b.4, 6.3b.5, 6.3b.6, 6.3b.7_
 
-  - [ ] 14C.2 Buat endpoint `POST /api/funder/funding-transaction` di `FunderController` — terima `CreateFundingTransactionRequest`, validasi funder authenticated, delegate ke MediatR command. Support partial funding (amount < total_funding_needed).
+  - [x] 14C.2 Buat endpoint `POST /api/funder/funding-transaction` di `FunderController` — terima `CreateFundingTransactionRequest`, validasi funder authenticated, delegate ke MediatR command. Support partial funding (amount < total_funding_needed).
     - Tambahkan endpoint di FunderController
     - Validasi funder role dan authentication
     - _Requirements: 6.3b.2, 6.3b.6, 6.3b.7_
 
-- [ ] 14D. Modul 6: Funder Flow — Frontend Integrasi ke Real API
-  - [ ] 14D.1 Update `funder-api.service.ts` — ganti 4 method mock (`getFundingList`, `getJourneyDetail`, `getDashboard`, `getMyInvestments`) dari `of()` ke `this.http.get()` yang hit real API endpoints. Tambahkan method baru: `getInvestmentDetail(transactionId: string)` → `GET /api/funder/my-investments/{transactionId}`, `createFundingTransaction(request)` → `POST /api/funder/funding-transaction`.
+- [x] 14D. Modul 6: Funder Flow — Frontend Integrasi ke Real API
+  - [x] 14D.1 Update `funder-api.service.ts` — ganti 4 method mock (`getFundingList`, `getJourneyDetail`, `getDashboard`, `getMyInvestments`) dari `of()` ke `this.http.get()` yang hit real API endpoints. Tambahkan method baru: `getInvestmentDetail(transactionId: string)` → `GET /api/funder/my-investments/{transactionId}`, `createFundingTransaction(request)` → `POST /api/funder/funding-transaction`.
     - Ganti `of(MOCK_FUNDING_LIST)` → `this.http.get<FundingListItem[]>(\`${this.base}/funding-list\`, { params })`
     - Ganti `of({ ...item, ...extra })` → `this.http.get<FundingJourneyDetail>(\`${this.base}/funding-list/${journeyId}\`)`
     - Ganti `of(MOCK_DASHBOARD)` → `this.http.get<FunderDashboard>(\`${this.base}/dashboard\`)`
@@ -402,13 +402,13 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
     - Hapus semua MOCK\_\* constants dari file
     - _Requirements: 6.3.1, 6.3a.9, 6.5.5, 6.6.8, 6.6.9_
 
-  - [ ] 14D.2 Update `investment-detail.component.ts` — hapus inline `MOCK_INVESTMENT_DETAILS` constant. Inject `FunderApiService` dan panggil `getInvestmentDetail(id)` di `ngOnInit`. Tambahkan interface `InvestmentDetail` di `funder.model.ts` dengan semua field: total_exposure, outstanding_principal, accrued_yield, expected_repayment, overdue_days, health_status, milestones[], repayment_schedule[], waterfall{}, notifications[].
+  - [x] 14D.2 Update `investment-detail.component.ts` — hapus inline `MOCK_INVESTMENT_DETAILS` constant. Inject `FunderApiService` dan panggil `getInvestmentDetail(id)` di `ngOnInit`. Tambahkan interface `InvestmentDetail` di `funder.model.ts` dengan semua field: total_exposure, outstanding_principal, accrued_yield, expected_repayment, overdue_days, health_status, milestones[], repayment_schedule[], waterfall{}, notifications[].
     - Tambahkan interfaces di `funder.model.ts`: `InvestmentDetail`, `Milestone`, `RepaymentScheduleItem`, `Waterfall`, `InvestmentNotification`
     - Update component untuk fetch dari API
     - Handle loading state dan error state
     - _Requirements: 6.6.1, 6.6.2, 6.6.3, 6.6.4, 6.6.5, 6.6.6_
 
-  - [ ] 14D.3 Update `FunderState` (NGXS) — tambahkan actions dan state untuk: `LoadInvestmentDetail`, `CreateFundingTransaction`. Update selectors sesuai kebutuhan.
+  - [x] 14D.3 Update `FunderState` (NGXS) — tambahkan actions dan state untuk: `LoadInvestmentDetail`, `CreateFundingTransaction`. Update selectors sesuai kebutuhan.
     - Tambahkan action classes di `funder.actions.ts`
     - Tambahkan state handlers di `funder.state.ts`
     - _Requirements: 6.6.8, 6.3b.6_
