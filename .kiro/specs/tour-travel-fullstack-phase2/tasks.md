@@ -181,26 +181,26 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
 
 ---
 
-- [ ] 9. Modul 4: Amadeus Integration — Flight Search
-  - [ ] 9.1 Buat konfigurasi Amadeus API client: registrasi HttpClient di DI, konfigurasi API key/secret dari appsettings, implementasi OAuth2 token management (client credentials flow).
+- [x] 9. Modul 4: Amadeus Integration — Flight Search
+  - [x] 9.1 Buat konfigurasi Amadeus API client: registrasi HttpClient di DI, konfigurasi API key/secret dari appsettings, implementasi OAuth2 token management (client credentials flow).
     - Buat `AmadeusApiClient` class dengan HttpClient
     - Konfigurasi base URL, credentials, dan token refresh
     - Buat `AmadeusOptions` configuration class
     - _Requirements: 4.1.1_
 
-  - [ ] 9.2 Implementasi `IAmadeusFlightSearchService` — integrasi Amadeus Flight Offers Search API. Support pencarian one-way, round-trip, multi-city. Parameter: origin, destination, departure date, return date, jumlah penumpang (adult/child/infant), cabin class. Return hasil dengan: airline, nomor penerbangan, waktu, durasi, harga, ketersediaan.
+  - [x] 9.2 Implementasi `IAmadeusFlightSearchService` — integrasi Amadeus Flight Offers Search API. Support pencarian one-way, round-trip, multi-city. Parameter: origin, destination, departure date, return date, jumlah penumpang (adult/child/infant), cabin class. Return hasil dengan: airline, nomor penerbangan, waktu, durasi, harga, ketersediaan.
     - Buat interface, request/response DTOs, dan implementasi service
     - Map Amadeus API response ke domain model `FlightSearchResult`
     - Implementasi filter (harga, airline, transit, waktu) dan sorting (harga, durasi, waktu)
     - _Requirements: 4.1.2, 4.1.3, 4.1.4, 4.1.5, 4.1.6_
 
-  - [ ] 9.3 Implementasi caching layer untuk hasil pencarian penerbangan — cache selama 15 menit menggunakan IMemoryCache atau IDistributedCache. Cache key berdasarkan search parameters.
+  - [x] 9.3 Implementasi caching layer untuk hasil pencarian penerbangan — cache selama 15 menit menggunakan IMemoryCache atau IDistributedCache. Cache key berdasarkan search parameters.
     - Buat caching decorator atau middleware
     - Cache invalidation setelah 15 menit
     - Fallback ke API call jika cache miss
     - _Requirements: 4.1.7_
 
-  - [ ] 9.4 Buat MediatR Query `SearchFlightsQuery` dan handler. Buat `FlightsController` dengan endpoint `GET /api/flights/search`. Handle Amadeus API unavailable dengan error message informatif.
+  - [x] 9.4 Buat MediatR Query `SearchFlightsQuery` dan handler. Buat `FlightsController` dengan endpoint `GET /api/flights/search`. Handle Amadeus API unavailable dengan error message informatif.
     - Buat query, validator, handler, dan controller
     - Return user-friendly error jika API unavailable
     - _Requirements: 4.1.1, 4.1.8_
@@ -208,14 +208,14 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
   - [ ]\* 9.5 Tulis unit tests untuk `AmadeusFlightSearchService` — test: search parameters mapping, response parsing, cache hit/miss, API error handling
     - _Requirements: 4.1.2, 4.1.7, 4.1.8_
 
-- [ ] 10. Modul 4: Amadeus Integration — Flight Booking
-  - [ ] 10.1 Implementasi `IAmadeusFlightBookingService` — integrasi Amadeus Flight Booking API. Method `CreateBookingAsync`: terima detail penumpang (nama, tanggal lahir, paspor, kewarganegaraan), return PNR. Method `CancelBookingAsync`: pembatalan booking via Amadeus API.
+- [x] 10. Modul 4: Amadeus Integration — Flight Booking
+  - [x] 10.1 Implementasi `IAmadeusFlightBookingService` — integrasi Amadeus Flight Booking API. Method `CreateBookingAsync`: terima detail penumpang (nama, tanggal lahir, paspor, kewarganegaraan), return PNR. Method `CancelBookingAsync`: pembatalan booking via Amadeus API.
     - Buat interface, request/response DTOs, dan implementasi service
     - Simpan booking detail di database lokal, hubungkan ke `JourneyActivity`
     - Implementasi rollback local booking jika Amadeus booking gagal
     - _Requirements: 4.2.1, 4.2.2, 4.2.3, 4.2.4, 4.2.6, 4.2.7_
 
-  - [ ] 10.2 Buat MediatR Commands: `CreateFlightBookingCommand`, `CancelFlightBookingCommand`. Buat endpoints di `FlightsController`: POST booking, DELETE booking. Generate e-ticket dengan PNR dan detail penerbangan.
+  - [x] 10.2 Buat MediatR Commands: `CreateFlightBookingCommand`, `CancelFlightBookingCommand`. Buat endpoints di `FlightsController`: POST booking, DELETE booking. Generate e-ticket dengan PNR dan detail penerbangan.
     - Buat commands, validators, handlers
     - Buat endpoint untuk create dan cancel booking
     - Generate e-ticket document
