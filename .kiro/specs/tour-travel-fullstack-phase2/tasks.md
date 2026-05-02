@@ -2,7 +2,7 @@
 
 ## Overview
 
-Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul dikelompokkan berdasarkan prioritas bisnis: Prioritas 1-3 (🔴 URGENT), Prioritas 4-7 (🟡 MEDIUM), Prioritas 8-9 (🟢 LOW). Stack: .NET 8 (C#), Angular 20, PostgreSQL 16, EF Core 8, CQRS + MediatR, Clean Architecture.
+Rencana implementasi untuk 10 modul Phase 2 platform Tour & Travel SaaS. Modul dikelompokkan berdasarkan prioritas bisnis: Prioritas 1-3 (🔴 URGENT), Prioritas 4-7 (🟡 MEDIUM), Prioritas 8-10 (🟢 LOW). Stack: .NET 8 (C#), Angular 20, PostgreSQL 16, EF Core 8, CQRS + MediatR, Clean Architecture.
 
 ## Tasks
 
@@ -251,6 +251,81 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
 
   - [ ]\* 11.5 Tulis unit tests untuk `MrzParserService` — test: valid MRZ parsing, invalid MRZ handling, edge cases (nama panjang, karakter khusus)
     - _Requirements: 5.1.4, 5.1.7_
+
+- [ ] 11A. Modul 5: Passport OCR — Frontend Implementation (Angular)
+  - **LOCATION**: Integrate into existing `document-list.component` at `/agency/bookings/detail/:id` in "Traveler Documents" tab
+  - **APPROACH**: Add "Upload Passport with OCR" button alongside existing "Create Document" button, use modal workflow for upload → review → confirm → auto-create document record
+  - [ ] 11A.1 Buat model dan interface TypeScript untuk Passport OCR di `src/app/features/agency/models/passport-ocr.model.ts` — buat interface `PassportOcrResult`, `MrzData`, `OcrConfidence`. Buat enum `PassportUploadStatus`.
+    - Interface `PassportOcrResult`: `mrzData`, `confidence`, `imageUrl`, `status`, `errors`
+    - Interface `MrzData`: `fullName`, `dateOfBirth`, `gender`, `nationality`, `passportNumber`, `passportExpiry`, `issuingCountry`
+    - Interface `OcrConfidence`: `overall`, `fieldConfidence` (per field)
+    - Enum `PassportUploadStatus`: `Uploading`, `Processing`, `Success`, `Failed`, `PartialSuccess`
+    - _Requirements: 5.1.1, 5.1.2, 5.1.4_
+
+  - [ ] 11A.2 Buat service `PassportOcrService` di `src/app/features/agency/services/passport-ocr.service.ts` — implementasi method `uploadPassport(file: File): Observable<PassportOcrResult>` dan `confirmPassportData(travelerId: string, data: MrzData): Observable<void>`.
+    - Method `uploadPassport`: upload file ke backend endpoint `/api/passport/upload`, handle progress, return OCR result
+    - Method `confirmPassportData`: POST ke `/api/passport/confirm` dengan traveler ID dan extracted data
+    - Handle error responses dan retry logic
+    - _Requirements: 5.1.1, 5.1.5, 5.1.6_
+
+  - [ ] 11A.3 Buat komponen `PassportUploadComponent` di `src/app/features/agency/components/passport-upload/` — UI untuk upload passport dengan drag & drop, file picker, dan preview.
+    - Template: drag & drop zone, file input (accept: image/jpeg, image/png, application/pdf), preview area
+    - Support drag & drop dan click to upload
+    - Validasi file: max size 5MB, format JPEG/PNG/PDF
+    - Show upload progress bar
+    - Display preview gambar passport yang diupload
+    - _Requirements: 5.1.1, 5.1.2_
+
+  - [ ] 11A.4 Buat komponen `PassportOcrReviewComponent` di `src/app/features/agency/components/passport-ocr-review/` — UI untuk review dan edit hasil OCR sebelum konfirmasi.
+    - Display extracted data dalam form editable (nama, tanggal lahir, gender, nationality, passport number, expiry, issuing country)
+    - Show confidence score per field (visual indicator: high/medium/low)
+    - Highlight fields dengan confidence rendah (<70%) untuk manual review
+    - Button: "Confirm & Auto-fill" dan "Cancel"
+    - Side-by-side view: passport image preview dan form data
+    - _Requirements: 5.1.4, 5.1.6, 5.1.8_
+
+  - [ ] 11A.5 Integrasikan Passport OCR ke Document List Component — tambahkan button "Upload Passport with OCR" pada `document-list.component` di booking detail page (`/agency/bookings/detail/:id` tab "Traveler Documents").
+    - Tambahkan button "Upload Passport with OCR" di sebelah button "Create Document" yang sudah ada
+    - Button membuka modal dengan `PassportUploadComponent`
+    - Setelah upload success, tampilkan `PassportOcrReviewComponent` dalam modal untuk review extracted data
+    - Setelah confirm, auto-create document record dengan type "Passport" dan auto-fill document fields (document_number, expiry_date) dari OCR result
+    - Link passport image ke document record (file_url, file_name)
+    - Optionally: jika traveler belum ada data passport, update traveler fields (date_of_birth, nationality, gender) dari OCR
+    - Handle partial success: auto-fill fields dengan confidence tinggi, biarkan kosong untuk confidence rendah
+    - Reload document list setelah berhasil create document
+    - _Requirements: 5.1.6, 5.1.8_
+
+  - [ ] 11A.6 Update `document-list.component.ts` dan `document-list.component.html` — tambahkan UI controls dan logic untuk passport OCR workflow.
+    - Di template HTML: tambahkan button "Upload Passport with OCR" dengan icon `pi pi-camera` di header section, sebelah button "Create Document"
+    - Di component TS: tambahkan property `showPassportOcrDialog = false` untuk control modal visibility
+    - Tambahkan method `onUploadPassportWithOcr()` yang set `showPassportOcrDialog = true`
+    - Tambahkan method `onPassportOcrCompleted(ocrResult: PassportOcrResult)` yang:
+      - Create document via DocumentActions.CreateDocument dengan data dari OCR
+      - Dispatch action untuk reload documents
+      - Show success toast
+      - Close modal
+    - Import dan tambahkan `PassportUploadComponent` dan `PassportOcrReviewComponent` ke imports array
+    - Tambahkan `<app-passport-upload-dialog>` dan `<app-passport-ocr-review-dialog>` ke template dengan binding ke `showPassportOcrDialog`
+    - _Requirements: 5.1.5, 5.1.6, 5.1.8_
+
+  - [ ] 11A.7 Implementasi error handling dan user feedback — toast notifications, error messages, loading states.
+    - Loading state: "Uploading passport...", "Processing OCR...", "Saving data..."
+    - Success toast: "Passport scanned successfully! Please review the data."
+    - Error toast: "Failed to scan passport. Please try again or enter manually."
+    - Partial success warning: "Some fields could not be extracted. Please fill them manually."
+    - Validation errors: display inline pada form fields
+    - _Requirements: 5.1.7_
+
+  - [ ] 11A.8 Buat NGXS state management untuk Passport OCR — state, actions, dan selectors di `src/app/features/agency/store/passport-ocr/`.
+    - State: `passportOcrResult`, `uploadStatus`, `isProcessing`, `error`
+    - Actions: `UploadPassport`, `UploadPassportSuccess`, `UploadPassportFailure`, `ConfirmPassportData`, `ResetPassportOcr`
+    - Selectors: `selectPassportOcrResult`, `selectUploadStatus`, `selectIsProcessing`, `selectOcrError`
+    - _Requirements: 5.1.5, 5.1.6_
+
+  - [ ]\* 11A.9 Tulis unit tests untuk `PassportOcrService` dan komponen — test: upload success, upload failure, OCR result parsing, form auto-fill, validation.
+    - Test service: mock HTTP calls, test error handling, test retry logic
+    - Test components: test file upload, test drag & drop, test form auto-fill, test validation
+    - _Requirements: 5.1.1, 5.1.7_
 
 - [ ] 12. Checkpoint — Pastikan semua tests Modul 4 dan 5 pass
   - Ensure all tests pass, ask the user if questions arise.
@@ -536,7 +611,7 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
 
 ---
 
-### 🟢 PRIORITAS 8-9: LOW
+### 🟢 PRIORITAS 8-10: LOW
 
 ---
 
@@ -635,46 +710,247 @@ Rencana implementasi untuk 9 modul Phase 2 platform Tour & Travel SaaS. Modul di
 - [ ] 24. Checkpoint — Pastikan semua tests Modul 8 dan 9 pass
   - Ensure all tests pass, ask the user if questions arise.
 
+- [x] 25. Modul 10: Master Service Type Management
+  - [x] 25.1 Buat entity `ServiceTypeMaster` di Domain layer dengan field: `Id` (Guid), `AgencyId` (Guid nullable untuk platform-level master), `ServiceType` (string: hotel/flight/visa), `Name` (string), `Description` (string nullable), `SchemaDefinition` (JSON string - field definitions), `DefaultValues` (JSON string - default values untuk auto-fill), `IsActive` (bool), `CreatedBy` (Guid), `CreatedAt` (DateTime), `UpdatedAt` (DateTime). Tambahkan field `ServiceTypeMasterId` (Guid nullable) pada entity `SupplierService` sebagai foreign key reference. Buat EF Core migration dengan unique constraint pada (AgencyId, ServiceType, Name). Terapkan RLS berdasarkan AgencyId (null AgencyId = platform-level, accessible by all).
+    - Buat entity `ServiceTypeMaster` di `TourTravel.Domain/Entities/`
+    - Tambahkan field `ServiceTypeMasterId` pada entity `SupplierService`
+    - Buat EF Core Fluent API configuration untuk relationship dan constraints
+    - Tambahkan DbSet `ServiceTypeMasters` di ApplicationDbContext
+    - Buat migration: `dotnet ef migrations add AddServiceTypeMasterEntity`
+    - Terapkan RLS filter: platform-level master (AgencyId = null) visible untuk semua, agency-level master hanya visible untuk agency pemilik
+    - _Requirements: 10.1.1, 10.1.2, 10.1.3, 10.1.4_
+
+  - [x] 25.2 Implementasi `IServiceTypeMasterService` di Application layer — method `CreateMasterAsync`: validasi ServiceType dalam list valid (hotel, flight, visa), validasi SchemaDefinition adalah valid JSON, validasi unique name per agency per service type. Method `UpdateMasterAsync`: update master data dengan validasi sama. Method `DeactivateMasterAsync`: soft delete dengan set IsActive = false. Method `GetMastersByServiceTypeAsync`: return list master berdasarkan service type, include platform-level dan agency-level master. Method `GetMasterByIdAsync`: return detail master dengan schema dan default values.
+    - Buat interface `IServiceTypeMasterService` di Application/Interfaces
+    - Buat implementasi `ServiceTypeMasterService` di Application/Services
+    - Validasi ServiceType: hanya terima "hotel", "flight", "visa"
+    - Validasi SchemaDefinition: parse JSON untuk memastikan valid structure
+    - Validasi unique constraint: check existing master dengan same AgencyId + ServiceType + Name
+    - Query logic: return platform-level masters (AgencyId = null) + agency-level masters (AgencyId = current user's agency)
+    - Register service di DI container
+    - _Requirements: 10.1.5, 10.1.6, 10.1.7, 10.1.8, 10.1.9_
+
+  - [ ]\* 25.3 Tulis property test untuk master data uniqueness (Property 20)
+    - **Property 20: Master data uniqueness — tidak ada duplikasi (AgencyId, ServiceType, Name)**
+    - Gunakan FsCheck: untuk semua ServiceTypeMaster dalam satu agency, verifikasi tidak ada duplikasi kombinasi (AgencyId, ServiceType, Name)
+    - **Validates: Requirements 10.1.4, 10.1.7**
+
+  - [x] 25.4 Buat MediatR Commands dan Queries untuk Master CRUD: `CreateServiceTypeMasterCommand` (field: ServiceType, Name, Description, SchemaDefinition, DefaultValues), `UpdateServiceTypeMasterCommand` (field: Id, Name, Description, SchemaDefinition, DefaultValues, IsActive), `DeactivateServiceTypeMasterCommand` (field: Id), `GetServiceTypeMastersQuery` (filter: ServiceType, IsActive), `GetServiceTypeMasterByIdQuery` (param: Id). Buat FluentValidation validators untuk semua commands. Buat handlers yang delegate ke `IServiceTypeMasterService`.
+    - Buat command classes di Application/Commands/ServiceTypeMaster/
+    - Buat query classes di Application/Queries/ServiceTypeMaster/
+    - Buat validator classes dengan FluentValidation: required fields, ServiceType enum validation, JSON format validation
+    - Buat handler classes yang inject `IServiceTypeMasterService` dan `ICurrentUserService`
+    - Validasi authorization: hanya Platform Admin yang bisa create/update/delete master
+    - _Requirements: 10.1.5, 10.1.6, 10.1.8_
+
+  - [x] 25.5 Buat `ServiceTypeMasterController` di API layer dengan endpoints: `POST /api/admin/service-type-master` (create master, role: PlatformAdmin), `PUT /api/admin/service-type-master/{id}` (update master, role: PlatformAdmin), `DELETE /api/admin/service-type-master/{id}` (deactivate master, role: PlatformAdmin), `GET /api/admin/service-type-master` (list masters dengan filter ServiceType dan IsActive, role: PlatformAdmin), `GET /api/admin/service-type-master/{id}` (get master detail, role: PlatformAdmin). Tambahkan `[Authorize(Roles = "PlatformAdmin")]` attribute pada controller.
+    - Buat controller `ServiceTypeMasterController` di API/Controllers/Admin/
+    - Implementasi semua endpoints dengan proper HTTP verbs dan status codes
+    - Return DTOs: `ServiceTypeMasterDto`, `ServiceTypeMasterListDto`
+    - Handle errors: 400 Bad Request (validation), 404 Not Found, 403 Forbidden, 409 Conflict (duplicate)
+    - Add Swagger documentation dengan XML comments
+    - _Requirements: 10.1.5, 10.1.6, 10.1.8, 10.1.10_
+
+  - [ ]\* 25.6 Tulis unit tests untuk `ServiceTypeMasterService` — test: create master success, create duplicate rejection, update master, deactivate master, get masters by service type (include platform + agency level), JSON validation
+    - Test create: valid data → success, duplicate name → throw exception, invalid ServiceType → throw exception, invalid JSON → throw exception
+    - Test update: valid data → success, change to duplicate name → throw exception
+    - Test deactivate: existing master → IsActive = false
+    - Test query: return platform-level + agency-level masters, filter by ServiceType, filter by IsActive
+    - _Requirements: 10.1.5, 10.1.6, 10.1.7, 10.1.9_
+
+  - [x] 25.6A Modul 10: Master Service Type — Frontend Admin UI (Angular)
+    - **LOCATION**: New admin module at `/admin/service-type-master` accessible only by Platform Admin role
+    - **APPROACH**: CRUD interface dengan list page, create/edit form modal, schema builder UI, default values editor
+    - [x] 25.6A.1 Buat model dan interface TypeScript untuk Service Type Master di `src/app/features/admin/models/service-type-master.model.ts` — buat interface `ServiceTypeMaster`, `ServiceTypeMasterListItem`, `SchemaField`, `DefaultValue`. Buat enum `ServiceType` (Hotel, Flight, Visa).
+      - Interface `ServiceTypeMaster`: `id`, `agencyId`, `serviceType`, `name`, `description`, `schemaDefinition`, `defaultValues`, `isActive`, `createdBy`, `createdAt`, `updatedAt`
+      - Interface `ServiceTypeMasterListItem`: subset untuk list view (id, serviceType, name, description, isActive, createdAt)
+      - Interface `SchemaField`: `fieldName`, `fieldType` (string/number/boolean/date/enum), `label`, `required`, `options` (untuk enum type)
+      - Interface `DefaultValue`: `fieldName`, `value`
+      - Enum `ServiceType`: `Hotel = 'hotel'`, `Flight = 'flight'`, `Visa = 'visa'`
+      - _Requirements: 10.1.1, 10.1.2_
+
+    - [x] 25.6A.2 Buat service `ServiceTypeMasterApiService` di `src/app/features/admin/services/service-type-master-api.service.ts` — implementasi method `getMasters(serviceType?: string, isActive?: boolean): Observable<ServiceTypeMasterListItem[]>`, `getMasterById(id: string): Observable<ServiceTypeMaster>`, `createMaster(data: CreateServiceTypeMasterRequest): Observable<ServiceTypeMaster>`, `updateMaster(id: string, data: UpdateServiceTypeMasterRequest): Observable<ServiceTypeMaster>`, `deactivateMaster(id: string): Observable<void>`.
+      - Base URL: `/api/admin/service-type-master`
+      - Method `getMasters`: GET dengan query params `serviceType` dan `isActive`
+      - Method `getMasterById`: GET `/{id}`
+      - Method `createMaster`: POST dengan body `{ serviceType, name, description, schemaDefinition, defaultValues }`
+      - Method `updateMaster`: PUT `/{id}` dengan body `{ name, description, schemaDefinition, defaultValues, isActive }`
+      - Method `deactivateMaster`: DELETE `/{id}`
+      - Handle HTTP errors dan return user-friendly error messages
+      - _Requirements: 10.1.5, 10.1.6, 10.1.8_
+
+    - [x] 25.6A.3 Buat komponen `ServiceTypeMasterListComponent` di `src/app/features/admin/components/service-type-master-list/` — UI untuk menampilkan list master data dengan filter ServiceType dan IsActive, button Create New Master, button Edit/Deactivate per row.
+      - Template: PrimeNG Table dengan columns: Service Type, Name, Description, Status (Active/Inactive), Created At, Actions (Edit, Deactivate)
+      - Filter: Dropdown ServiceType (All, Hotel, Flight, Visa), Toggle IsActive (All, Active, Inactive)
+      - Button "Create New Master" di header → open create modal
+      - Button "Edit" per row → open edit modal dengan pre-filled data
+      - Button "Deactivate" per row → confirmation dialog → call deactivate API
+      - Show loading state saat fetch data
+      - Show empty state jika tidak ada data
+      - Pagination: 10 items per page
+      - _Requirements: 10.1.8, 10.1.10_
+
+    - [x] 25.6A.4 Buat komponen `ServiceTypeMasterFormComponent` di `src/app/features/admin/components/service-type-master-form/` — UI form untuk create/edit master data dengan fields: Service Type (dropdown, disabled saat edit), Name (text input), Description (textarea), Schema Definition (schema builder UI), Default Values (key-value editor), Is Active (checkbox, hanya tampil saat edit).
+      - Form fields:
+        - Service Type: PrimeNG Dropdown dengan options Hotel, Flight, Visa (required, disabled saat edit mode)
+        - Name: PrimeNG InputText (required, max 100 chars)
+        - Description: PrimeNG Textarea (optional, max 500 chars)
+        - Schema Definition: Custom schema builder component (see 25.6A.5)
+        - Default Values: Custom key-value editor component (see 25.6A.6)
+        - Is Active: PrimeNG Checkbox (hanya tampil saat edit mode)
+      - Validation: required fields, max length, JSON format validation
+      - Button: Save (submit form), Cancel (close modal)
+      - Show validation errors inline
+      - Show loading state saat submit
+      - _Requirements: 10.1.5, 10.1.6, 10.1.10_
+
+    - [x] 25.6A.5 Buat komponen `SchemaBuilderComponent` di `src/app/features/admin/components/schema-builder/` — UI untuk build schema definition dengan add/remove/edit fields. Setiap field memiliki: Field Name, Field Type (dropdown: string/number/boolean/date/enum), Label, Required (checkbox), Options (jika type = enum, comma-separated values).
+      - Template: List of schema fields dengan button "Add Field"
+      - Per field row: Field Name (input), Field Type (dropdown), Label (input), Required (checkbox), Options (input, visible jika type = enum), Remove button
+      - Button "Add Field" → tambah row baru ke list
+      - Button "Remove" per row → hapus field dari list
+      - Output: array of `SchemaField` objects
+      - Validation: Field Name harus unique, Field Name harus alphanumeric + underscore, Label required
+      - _Requirements: 10.1.2, 10.1.5_
+
+    - [x] 25.6A.6 Buat komponen `DefaultValuesEditorComponent` di `src/app/features/admin/components/default-values-editor/` — UI untuk set default values berdasarkan schema definition. Tampilkan list fields dari schema, untuk setiap field tampilkan input sesuai field type (text input untuk string, number input untuk number, checkbox untuk boolean, datepicker untuk date, dropdown untuk enum).
+      - Input: `schemaDefinition` (array of SchemaField)
+      - Template: List of fields dari schema dengan input sesuai type
+      - Per field row: Field Label, Input (sesuai field type), Clear button
+      - Output: object `{ [fieldName]: value }`
+      - Validation: value harus sesuai dengan field type
+      - _Requirements: 10.1.2, 10.1.5_
+
+    - [ ] 25.6A.7 Buat NGXS state management untuk Service Type Master — state, actions, dan selectors di `src/app/features/admin/store/service-type-master/`.
+      - State: `masters` (array), `selectedMaster` (object), `loading` (boolean), `error` (string)
+      - Actions: `LoadMasters`, `LoadMastersSuccess`, `LoadMastersFailure`, `LoadMasterById`, `LoadMasterByIdSuccess`, `CreateMaster`, `CreateMasterSuccess`, `UpdateMaster`, `UpdateMasterSuccess`, `DeactivateMaster`, `DeactivateMasterSuccess`, `ResetState`
+      - Selectors: `selectMasters`, `selectSelectedMaster`, `selectLoading`, `selectError`, `selectMastersByServiceType`
+      - _Requirements: 10.1.8_
+      - **NOTE**: Optional - current implementation uses API service directly
+
+    - [x] 25.6A.8 Implementasi routing dan navigation — tambahkan route `/admin/service-type-master` di admin routing module, tambahkan menu item "Master Service Type" di admin sidebar navigation dengan icon `pi pi-database`, guard dengan `PlatformAdminGuard`.
+      - Route config: `{ path: 'service-type-master', component: ServiceTypeMasterListComponent, canActivate: [PlatformAdminGuard] }`
+      - Menu item di admin sidebar: label "Master Service Type", icon `pi pi-database`, routerLink `/admin/service-type-master`
+      - Guard: check user role = PlatformAdmin, redirect ke 403 page jika bukan admin
+      - _Requirements: 10.1.10_
+
+    - [ ]\* 25.6A.9 Tulis unit tests untuk `ServiceTypeMasterApiService` dan komponen — test: API calls, form validation, schema builder add/remove field, default values editor.
+      - Test service: mock HTTP calls, test error handling
+      - Test list component: test filter, test pagination, test deactivate confirmation
+      - Test form component: test validation, test submit
+      - Test schema builder: test add field, test remove field, test validation
+      - Test default values editor: test value input per type
+      - _Requirements: 10.1.5, 10.1.6, 10.1.8_
+
+  - [x] 25.7 Modul 10: Master Service Type — Supplier Service Form Integration (Frontend)
+    - **LOCATION**: Integrate into existing `service-form-v2.component` at `/supplier/services/create` and `/supplier/services/edit/:id`
+    - **APPROACH**: Add "Select from Master" button/section before service details form, show master selector modal, auto-fill form fields from selected master's default values, allow supplier to override any field
+    - [x] 25.7.1 Update `service-form-v2.component.ts` — tambahkan property `availableMasters: ServiceTypeMaster[] = []`, `selectedMaster: ServiceTypeMaster | null = null`, `showMasterSelectorModal = false`. Tambahkan method `onSelectMaster(master: ServiceTypeMaster)` yang auto-fill form fields dari `master.defaultValues`. Tambahkan method `onClearMaster()` yang reset form dan clear selected master.
+      - Di `ngOnInit`: fetch available masters berdasarkan selected service type via `ServiceTypeMasterApiService.getMasters(serviceType, true)`
+      - Property `availableMasters`: list master yang available untuk service type yang dipilih
+      - Property `selectedMaster`: master yang dipilih oleh supplier (null jika belum pilih atau manual entry)
+      - Method `onSelectMaster`: parse `master.defaultValues` JSON, patch form dengan values, set `selectedMaster`, show success toast "Master data applied. You can override any field."
+      - Method `onClearMaster`: reset form ke empty state, set `selectedMaster = null`
+      - Update `onSubmit`: include `serviceTypeMasterId` dalam payload jika `selectedMaster` tidak null
+      - _Requirements: 10.2.1, 10.2.2, 10.2.3, 10.2.4_
+
+    - [x] 25.7.2 Update `service-form-v2.component.html` — tambahkan section "Master Data" setelah Service Type field dan sebelum service details form. Section ini tampil hanya jika `availableMasters.length > 0`. Tampilkan button "Select from Master" yang open modal selector. Jika `selectedMaster` tidak null, tampilkan info card dengan master name, description, dan button "Clear Master" untuk reset.
+      - Section "Master Data": tampil setelah Service Type field dipilih dan `availableMasters.length > 0`
+      - Button "Select from Master": icon `pi pi-database`, label "Select from Master", click → set `showMasterSelectorModal = true`
+      - Info card (tampil jika `selectedMaster` tidak null): show master name, description, badge "Using Master Data", button "Clear Master" (icon `pi pi-times`)
+      - Hint text: "You can select a master template to auto-fill form fields, or continue with manual entry."
+      - _Requirements: 10.2.1, 10.2.5_
+
+    - [x] 25.7.3 Buat komponen `MasterSelectorModalComponent` di `src/app/features/supplier/components/master-selector-modal/` — UI modal untuk memilih master data. Tampilkan list available masters dalam card grid layout dengan master name, description, service type badge. Button "Select" per card untuk pilih master. Button "Manual Entry" di footer untuk skip master selection.
+      - Input: `availableMasters` (array of ServiceTypeMaster), `visible` (boolean untuk show/hide modal)
+      - Output: `masterSelected` (EventEmitter<ServiceTypeMaster>), `manualEntry` (EventEmitter<void>)
+      - Template: PrimeNG Dialog dengan grid layout (2-3 columns)
+      - Per master card: Master Name (heading), Description (text), Service Type badge, Button "Select"
+      - Footer: Button "Manual Entry" (secondary style) → emit `manualEntry` event
+      - Button "Select" per card → emit `masterSelected` event dengan selected master
+      - Show empty state jika `availableMasters.length === 0`: "No master data available. Please continue with manual entry."
+      - _Requirements: 10.2.1, 10.2.5_
+
+    - [x] 25.7.4 Update `DynamicServiceFormComponent` — tambahkan visual indicator jika field value berasal dari master data (badge "From Master" atau icon). Supplier tetap bisa override value dengan edit field. Jika field di-override, tampilkan badge "Overridden" atau icon berbeda.
+      - Input tambahan: `masterDefaultValues` (object dengan default values dari master)
+      - Logic: compare current field value dengan `masterDefaultValues[fieldName]`
+      - Visual indicator: jika value === master default → show badge "From Master" (blue), jika value !== master default dan master default exists → show badge "Overridden" (orange)
+      - Supplier tetap bisa edit semua fields tanpa restriction
+      - _Requirements: 10.2.3, 10.2.4_
+
+    - [x] 25.7.5 Update `SupplierService` entity mapping — saat create/update service, jika `serviceTypeMasterId` ada dalam payload, simpan reference ke `ServiceTypeMaster`. Saat load service untuk edit, include `ServiceTypeMaster` data untuk show info "Created from Master: {masterName}".
+      - Backend: update `CreateSupplierServiceCommand` dan `UpdateSupplierServiceCommand` untuk accept `serviceTypeMasterId` field
+      - Backend: update `SupplierService` entity dengan navigation property `ServiceTypeMaster`
+      - Backend: update query untuk include `ServiceTypeMaster` saat load service detail
+      - Frontend: saat load service untuk edit, jika `serviceTypeMasterId` ada, fetch master data dan set `selectedMaster`
+      - Frontend: tampilkan info badge "Created from Master: {masterName}" di form header jika service dibuat dari master
+      - _Requirements: 10.2.2, 10.2.6_
+
+    - [x] 25.7.6 Implementasi error handling dan user feedback — toast notifications, loading states, error messages.
+      - Loading state: "Loading master data..." saat fetch masters
+      - Success toast: "Master data applied successfully! You can override any field."
+      - Info toast: "Master data cleared. Continue with manual entry."
+      - Error toast: "Failed to load master data. Please try manual entry."
+      - Validation: jika supplier pilih master tapi kemudian clear semua required fields → show validation error
+      - _Requirements: 10.2.5_
+
+    - [ ]\* 25.7.7 Tulis unit tests untuk master selector integration — test: fetch masters, select master, auto-fill form, override field, clear master, submit with master reference.
+      - Test fetch masters: mock API call, verify `availableMasters` populated
+      - Test select master: verify form auto-filled dengan default values
+      - Test override field: verify badge change dari "From Master" ke "Overridden"
+      - Test clear master: verify form reset dan `selectedMaster = null`
+      - Test submit: verify payload include `serviceTypeMasterId` jika master selected
+      - _Requirements: 10.2.1, 10.2.2, 10.2.3, 10.2.4_
+
+  - [x] 25.8 Checkpoint — Pastikan semua tests Modul 10 pass
+    - Ensure all tests pass, ask the user if questions arise.
+    - Verifikasi Platform Admin bisa CRUD master data
+    - Verifikasi Supplier bisa select master dan auto-fill form
+    - Verifikasi Supplier bisa override fields dari master
+    - Verifikasi RLS: platform-level master visible untuk semua, agency-level master hanya visible untuk agency pemilik
+    - Verifikasi unique constraint: tidak ada duplikasi (AgencyId, ServiceType, Name)
+    - _Requirements: 10.1.10, 10.2.6_
+
 ---
 
 ### CROSS-MODULE: Audit Trail, RLS, dan Integrasi
 
 ---
 
-- [ ] 25. Cross-Module: Audit Trail dan Multi-Tenant RLS
-  - [ ] 25.1 Buat entity `AuditLog` (AgencyId, UserId, ActionType enum: Create/Update/Delete, EntityType, EntityId, OldValues JSON, NewValues JSON, Timestamp). Buat EF Core migration. Implementasi `IAuditTrailService` dengan method `LogAsync` dan `QueryAsync` (support filter tanggal, user, entity type). Konfigurasi retensi data minimal 7 tahun.
+- [ ] 26. Cross-Module: Audit Trail dan Multi-Tenant RLS
+  - [ ] 26.1 Buat entity `AuditLog` (AgencyId, UserId, ActionType enum: Create/Update/Delete, EntityType, EntityId, OldValues JSON, NewValues JSON, Timestamp). Buat EF Core migration. Implementasi `IAuditTrailService` dengan method `LogAsync` dan `QueryAsync` (support filter tanggal, user, entity type). Konfigurasi retensi data minimal 7 tahun.
     - Buat entity, EF Core configuration
     - Implementasi service dengan pagination
     - Integrasikan sebagai EF Core interceptor atau MediatR pipeline behavior untuk auto-logging pada entity keuangan (COA, JournalEntry, ARRecord, APRecord, Invoice)
     - _Requirements: 10.2.1, 10.2.2, 10.2.3, 10.2.4_
 
-  - [ ] 25.2 Verifikasi dan terapkan Row-Level Security (RLS) pada semua entity baru Phase 2. Pastikan semua CQRS commands dan queries memfilter berdasarkan `AgencyId` dari JWT token context. Buat integration test untuk validasi isolasi data antar agency.
+  - [ ] 26.2 Verifikasi dan terapkan Row-Level Security (RLS) pada semua entity baru Phase 2. Pastikan semua CQRS commands dan queries memfilter berdasarkan `AgencyId` dari JWT token context. Buat integration test untuk validasi isolasi data antar agency.
     - Review semua entity baru dan pastikan RLS policy terpasang
     - Validasi semua query handlers menggunakan agency filter
     - Buat test untuk cross-agency data access prevention
     - _Requirements: 10.1.1, 10.1.2, 10.1.3, 10.1.4_
 
-  - [ ]\* 25.3 Tulis integration tests untuk RLS enforcement dan audit trail — test: cross-agency access blocked, audit log created on financial entity changes
+  - [ ]\* 26.3 Tulis integration tests untuk RLS enforcement dan audit trail — test: cross-agency access blocked, audit log created on financial entity changes
     - _Requirements: 10.1.3, 10.2.1_
 
-- [ ] 26. Cross-Module: Wiring dan Integrasi Antar Modul
-  - [ ] 26.1 Integrasikan semua domain events antar modul: `BookingConfirmedEvent` → auto-create AR + auto-journal, `PaymentReceivedEvent` → update AR + auto-journal, `BillApprovedEvent` → auto-create AP + auto-journal, `SupplierPaymentEvent` → update AP + auto-journal. Pastikan event handlers terdaftar di MediatR pipeline.
+- [ ] 27. Cross-Module: Wiring dan Integrasi Antar Modul
+  - [ ] 27.1 Integrasikan semua domain events antar modul: `BookingConfirmedEvent` → auto-create AR + auto-journal, `PaymentReceivedEvent` → update AR + auto-journal, `BillApprovedEvent` → auto-create AP + auto-journal, `SupplierPaymentEvent` → update AP + auto-journal. Pastikan event handlers terdaftar di MediatR pipeline.
     - Wire semua event handlers di DI registration
     - Verifikasi event flow end-to-end
     - _Requirements: 7.3.1, 7.3.2, 7.3.3, 7.3.4_
 
-  - [ ] 26.2 Integrasikan Invoice module dengan Finance module: saat invoice dibuat → link ke AR record, saat invoice dibayar → trigger payment event. Integrasikan TravelerType pricing dengan Invoice line items.
+  - [ ] 27.2 Integrasikan Invoice module dengan Finance module: saat invoice dibuat → link ke AR record, saat invoice dibayar → trigger payment event. Integrasikan TravelerType pricing dengan Invoice line items.
     - Wire invoice creation ke AR creation
     - Wire payment recording ke AR update dan GL journal
     - Pastikan pricing breakdown per TravelerType muncul di invoice
     - _Requirements: 3.4.4, 3.4.5, 7.4.1_
 
-  - [ ]\* 26.3 Tulis integration tests untuk cross-module event flow — test: booking confirmed → AR created + journal entry created, payment received → AR updated + journal entry created
+  - [ ]\* 27.3 Tulis integration tests untuk cross-module event flow — test: booking confirmed → AR created + journal entry created, payment received → AR updated + journal entry created
     - _Requirements: 7.3.1, 7.3.2, 7.4.1_
 
-- [ ] 27. Final Checkpoint — Pastikan semua tests pass dan semua modul terintegrasi
+- [ ] 28. Final Checkpoint — Pastikan semua tests pass dan semua modul terintegrasi
   - Ensure all tests pass, ask the user if questions arise.
-  - Verifikasi semua 9 modul berfungsi dan terintegrasi
+  - Verifikasi semua 10 modul berfungsi dan terintegrasi
   - Verifikasi performa: API response < 500ms (p95), PDF generation < 3 detik, report generation < 10 detik
   - _Requirements: 10.3.1, 10.3.2, 10.3.3, 10.3.4, 10.3.5_
 
