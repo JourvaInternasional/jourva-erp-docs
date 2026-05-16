@@ -97,7 +97,7 @@
 - [x] 8.3 Buat API route `POST /api/webhooks/coupon-redeemed` dengan HMAC signature verification
 - [x] 8.4 Implementasi logika webhook: update Status_Coupon ke `used`, catat `redeemedAt` dan `jourvaAgencyId`, idempotent handling
 - [x] 8.5 Implementasi logging semua webhook request ke tabel `WebhookLog`
-- [x] 8.6 Dokumentasikan endpoint integrasi untuk tim Jourva (.NET backend): request format, header signature, response format
+- [x] 8.6 Dokumentasikan endpoint integrasi untuk tim Jourva (.NET backend): request format, header signature, response format (`docs/JOURVA_INTEGRATION.md`)
 
 ---
 
